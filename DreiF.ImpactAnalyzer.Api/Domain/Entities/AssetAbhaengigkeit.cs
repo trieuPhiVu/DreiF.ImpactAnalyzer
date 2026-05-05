@@ -1,6 +1,8 @@
+using DreiF.ImpactAnalyzer.Api.Domain.Common;
+
 namespace DreiF.ImpactAnalyzer.Api.Domain.Entities;
 
-public class AssetAbhaengigkeit
+public class AssetAbhaengigkeit : BaseEntity
 {
     public Guid QuellAssetId { get; private set; } // Thằng đi gọi (A)
     public SoftwareAsset QuellAsset { get; private set; } = null!;
