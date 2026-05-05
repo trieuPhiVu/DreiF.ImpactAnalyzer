@@ -9,12 +9,18 @@ public class SoftwareAsset : BaseEntity
     public string Bezeichnung { get; private set; } = string.Empty;
     public AssetTyp Typ { get; private set; }
     public AssetStatus Status { get; private set; }
+    public AssetKritikalitaet Kritikalitaet { get; private set; }
     public string SystemGruppe { get; private set; } = string.Empty;
+
     public string TechnischerPfad { get; private set; } = string.Empty;
 
+    // -- Quản lý & liên hệ -- //
     public string Verantwortlicher { get; private set; } = string.Empty;
-
-    // -- Navigation properties -- //
+    public string VerantwortlicherEmail { get; private set; } = string.Empty;
+    // -- Audit & Dokumentation -- //
+    public DateTime? LastAuditDate { get; private set; }
+    public string DokumentationsLink { get; private set; } = string.Empty;
+    // -- Navigation properties (Graph Edges) -- //
     public virtual ICollection<AssetAbhaengigkeit> AusgehendeAbhaengigkeiten { get; private set; } =
         new List<AssetAbhaengigkeit>();
 
@@ -29,12 +35,22 @@ public class SoftwareAsset : BaseEntity
     public SoftwareAsset()
     {
     }
-    
+
     // -- Constructor -- //
-    public SoftwareAsset(string bezeichnung, AssetTyp typ)
+    public SoftwareAsset(string bezeichnung, AssetTyp typ, AssetStatus status, AssetKritikalitaet kritikalitaet, string technischerPfad, string verantwortlicher, string verantwortlicherEmail)
     {
         Id = Guid.NewGuid();
         Bezeichnung = bezeichnung;
         Typ = typ;
+        Status = status;
+        Kritikalitaet = kritikalitaet;
+        TechnischerPfad = technischerPfad;
+        Verantwortlicher = verantwortlicher;
+        VerantwortlicherEmail = verantwortlicherEmail;
+    }
+    // -- Behaviors -- //
+    public void PerformAudit()
+    {
+        LastAuditDate = DateTime.UtcNow;
     }
 }
