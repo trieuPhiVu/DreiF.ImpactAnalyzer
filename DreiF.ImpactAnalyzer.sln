@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DreiF.ImpactAnalyzer.Api", "DreiF.ImpactAnalyzer.Api\DreiF.ImpactAnalyzer.Api.csproj", "{C30BDBD7-23D6-4940-B132-622102E1FF9E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DreiF.ImpactAnalyzer.Tests", "DreiF.ImpactAnalyzer.Tests\DreiF.ImpactAnalyzer.Tests.csproj", "{EFC81486-05EF-49D3-BE77-FED00062536A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C30BDBD7-23D6-4940-B132-622102E1FF9E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C30BDBD7-23D6-4940-B132-622102E1FF9E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C30BDBD7-23D6-4940-B132-622102E1FF9E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C30BDBD7-23D6-4940-B132-622102E1FF9E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EFC81486-05EF-49D3-BE77-FED00062536A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EFC81486-05EF-49D3-BE77-FED00062536A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EFC81486-05EF-49D3-BE77-FED00062536A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EFC81486-05EF-49D3-BE77-FED00062536A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
