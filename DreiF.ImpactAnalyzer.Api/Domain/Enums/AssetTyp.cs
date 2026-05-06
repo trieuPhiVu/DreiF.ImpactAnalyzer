@@ -21,5 +21,6 @@ public enum AssetTyp
     Script = 5,
 
     /// <summary> Geplante Hintergrundverarbeitung. </summary>
-    BatchLauf = 6
+    BatchLauf = 6,
+    Infrastructure = 7 // Thêm cái này để chứa AD, Firewall, Load Balancer...
 }
