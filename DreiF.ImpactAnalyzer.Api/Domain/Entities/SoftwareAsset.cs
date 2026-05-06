@@ -5,7 +5,7 @@ namespace DreiF.ImpactAnalyzer.Api.Domain.Entities;
 
 public class SoftwareAsset : BaseEntity
 {
-    public Guid Id { get; private set; }
+    public Guid Id { get; init; }
     public string Bezeichnung { get; private set; } = string.Empty;
     public AssetTyp Typ { get; private set; }
     public AssetStatus Status { get; private set; }

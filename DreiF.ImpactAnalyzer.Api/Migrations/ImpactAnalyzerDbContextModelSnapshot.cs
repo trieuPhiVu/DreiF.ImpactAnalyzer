@@ -54,6 +54,120 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         {
                             t.HasCheckConstraint("CK_AssetAbhaengigkeit_NoSelfReference", "[QuellAssetId] <> [ZielAssetId]");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            QuellAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Đọc/Ghi dữ liệu hồ sơ chính"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            ZielAssetId = new Guid("3bc26b26-542b-495b-a9e3-e1813b43f337"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = false,
+                            Nutzungskontext = "Tìm kiếm hồ sơ nhanh qua Elastic"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            ZielAssetId = new Guid("43e54ca7-5f25-4a86-b0de-f7b83387f645"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Validate định dạng Aktenzeichen"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
+                            ZielAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Chuyển tiếp yêu cầu từ Viện kỹ thuật vào Core"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
+                            ZielAssetId = new Guid("41745646-62f6-422b-a679-e3346c6f0458"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Ký số biên bản cấp phép kỹ thuật"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("5255ffb2-e42d-44c0-a185-198ba17010d8"),
+                            ZielAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Chuyên viên tra cứu và duyệt hồ sơ"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("5255ffb2-e42d-44c0-a185-198ba17010d8"),
+                            ZielAssetId = new Guid("fec9c6d1-75d2-40e6-a05c-db9bf6bad1cb"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Xác thực SSO của cơ quan"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("50784e25-b331-4f09-8b05-ff2a3933d1cc"),
+                            ZielAssetId = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Cán bộ Viện tải hồ sơ kỹ thuật về xem"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("584adde5-79be-4791-b29d-741abfa67aa9"),
+                            ZielAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Người dân/doanh nghiệp nộp hồ sơ mới"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("61235680-8314-4656-a31b-20429afc44e7"),
+                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = false,
+                            Nutzungskontext = "Lấy file PDF quét chữ và lưu text lại vào DB"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
+                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Đọc các hồ sơ đã đóng (geschlossen)"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
+                            ZielAssetId = new Guid("ad4b250d-121a-4d61-9c4d-fcc87ca56123"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Lưu hồ sơ vào kho lưu trữ lạnh 10 năm"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
+                            ZielAssetId = new Guid("41745646-62f6-422b-a679-e3346c6f0458"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = true,
+                            Nutzungskontext = "Đóng dấu thời gian (Time-stamp) trước khi lưu trữ"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("2bc4bcde-9ffa-4296-8113-69ef3191f905"),
+                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            IstKritisch = false,
+                            Nutzungskontext = "Trích xuất nhật ký truy cập hồ sơ mật"
+                        });
                 });
 
             modelBuilder.Entity("DreiF.ImpactAnalyzer.Api.Domain.Entities.SoftwareAsset", b =>
@@ -131,6 +245,248 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.ToTable("SoftwareAssets", t =>
                         {
                             t.HasCheckConstraint("CK_SoftwareAsset_NutzerZahl_Positive", "[BetroffeneNutzerZahl] >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("fec9c6d1-75d2-40e6-a05c-db9bf6bad1cb"),
+                            BetroffeneNutzerZahl = 800,
+                            Bezeichnung = "Behörden AD Service",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Identity",
+                            TechnischerPfad = "auth.dreif.local",
+                            Typ = 7,
+                            Verantwortlicher = "IT-Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
+                            BetroffeneNutzerZahl = 25000,
+                            Bezeichnung = "E-Akte Hauptdatenbank",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Core",
+                            Status = 1,
+                            SystemGruppe = "Data",
+                            TechnischerPfad = "db-eakte.dreif.local",
+                            Typ = 4,
+                            Verantwortlicher = "DBA",
+                            VerantwortlicherEmail = "dba@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("ad4b250d-121a-4d61-9c4d-fcc87ca56123"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Langzeitarchiv (TR-03125)",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Compliance",
+                            Status = 1,
+                            SystemGruppe = "Data",
+                            TechnischerPfad = "archiv.dreif.local",
+                            Typ = 4,
+                            Verantwortlicher = "Compliance",
+                            VerantwortlicherEmail = "comp@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("3bc26b26-542b-495b-a9e3-e1813b43f337"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "ElasticSearch Index",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Data",
+                            TechnischerPfad = "elastic.dreif.local",
+                            Typ = 4,
+                            Verantwortlicher = "DBA",
+                            VerantwortlicherEmail = "dba@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            BetroffeneNutzerZahl = 10000,
+                            Bezeichnung = "E-Akte Core REST-API",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Core",
+                            Status = 1,
+                            SystemGruppe = "Business Logic",
+                            TechnischerPfad = "/api/v2/akten",
+                            Typ = 2,
+                            Verantwortlicher = "Core-Team",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
+                            BetroffeneNutzerZahl = 500,
+                            Bezeichnung = "Technik-Institut B2B Gateway",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "B2B",
+                            Status = 1,
+                            SystemGruppe = "Integration",
+                            TechnischerPfad = "/api/institut",
+                            Typ = 2,
+                            Verantwortlicher = "Integration-Team",
+                            VerantwortlicherEmail = "int@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("41745646-62f6-422b-a679-e3346c6f0458"),
+                            BetroffeneNutzerZahl = 8000,
+                            Bezeichnung = "Digitale Signatur Service",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Security",
+                            Status = 1,
+                            SystemGruppe = "Security",
+                            TechnischerPfad = "/api/sign",
+                            Typ = 2,
+                            Verantwortlicher = "IT-Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("43e54ca7-5f25-4a86-b0de-f7b83387f645"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "DreiF.Aktenzeichen.Parser.dll",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 2,
+                            Kundensegment = "Dev",
+                            Status = 1,
+                            SystemGruppe = "Shared",
+                            TechnischerPfad = "nuget/Aktenzeichen",
+                            Typ = 3,
+                            Verantwortlicher = "Core-Team",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("5255ffb2-e42d-44c0-a185-198ba17010d8"),
+                            BetroffeneNutzerZahl = 800,
+                            Bezeichnung = "Sachbearbeiter-Client",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Gov-Staff",
+                            Status = 1,
+                            SystemGruppe = "Frontend",
+                            TechnischerPfad = "client.dreif.de",
+                            Typ = 1,
+                            Verantwortlicher = "Web-Team",
+                            VerantwortlicherEmail = "web@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("50784e25-b331-4f09-8b05-ff2a3933d1cc"),
+                            BetroffeneNutzerZahl = 500,
+                            Bezeichnung = "Instituts-Extranet",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "B2B",
+                            Status = 1,
+                            SystemGruppe = "Frontend",
+                            TechnischerPfad = "extranet.dreif.de",
+                            Typ = 1,
+                            Verantwortlicher = "Web-Team",
+                            VerantwortlicherEmail = "web@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("584adde5-79be-4791-b29d-741abfa67aa9"),
+                            BetroffeneNutzerZahl = 25000,
+                            Bezeichnung = "Bürger-Antragsportal",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 2,
+                            Kundensegment = "Public",
+                            Status = 1,
+                            SystemGruppe = "Frontend",
+                            TechnischerPfad = "portal.dreif.de",
+                            Typ = 1,
+                            Verantwortlicher = "Web-Team",
+                            VerantwortlicherEmail = "web@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("61235680-8314-4656-a31b-20429afc44e7"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dokumenten-OCR-Worker",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Processing",
+                            TechnischerPfad = "worker/ocr",
+                            Typ = 6,
+                            Verantwortlicher = "AI-Team",
+                            VerantwortlicherEmail = "ai@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Langzeit-Archivierung Job",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 3,
+                            Kundensegment = "Compliance",
+                            Status = 1,
+                            SystemGruppe = "Automation",
+                            TechnischerPfad = "cron/archiv",
+                            Typ = 6,
+                            Verantwortlicher = "Compliance",
+                            VerantwortlicherEmail = "comp@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("4a6170cb-6dc6-4ce6-a843-132af6e7eb87"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Akten-Status Sync Job",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Automation",
+                            TechnischerPfad = "cron/status",
+                            Typ = 6,
+                            Verantwortlicher = "Core-Team",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("2bc4bcde-9ffa-4296-8113-69ef3191f905"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Audit-Log Exporter",
+                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            DokumentationsLink = "",
+                            Kritikalitaet = 1,
+                            Kundensegment = "Audit",
+                            Status = 1,
+                            SystemGruppe = "Security",
+                            TechnischerPfad = "ps/audit.ps1",
+                            Typ = 5,
+                            Verantwortlicher = "IT-Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
                         });
                 });
 
