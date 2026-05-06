@@ -1,11 +1,21 @@
+using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
+using DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
+using DreiF.ImpactAnalyzer.Api.Infrastructure.Data;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data.DbContext;
+using DreiF.ImpactAnalyzer.Api.Infrastructure.Data.Repositories.SoftwareAssetRepository;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register DbContext
+// -- Register DbContext -- //
 builder.Services.AddDbContext<ImpactAnalyzerDbContext>(option => 
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// -- Register Software Asset Repository -- //
+builder.Services.AddScoped<ISoftwareAssetRepository, SoftwareAssetRepository>();
+
+// -- Register Unit of work -- //
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

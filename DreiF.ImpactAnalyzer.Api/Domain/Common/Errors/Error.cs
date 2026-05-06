@@ -3,4 +3,10 @@ namespace DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 public record Error(string Code, string Description)
 {
     public static readonly Error None = new(string.Empty, string.Empty);
+    public static readonly Error NotFound = new("400", "Khoong");
+}
+
+public static class AssetErrors
+{
+    public static Error NotFound = new("Asset.NotFound", "Asset không tồn tại trong hệ thống.");
 }
