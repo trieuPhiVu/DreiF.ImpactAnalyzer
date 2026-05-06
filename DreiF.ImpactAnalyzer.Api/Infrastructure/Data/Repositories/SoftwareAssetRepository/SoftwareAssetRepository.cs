@@ -20,12 +20,14 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
     {
         var asset = await _dbContext.SoftwareAssets
             .AsNoTracking()
+            .Include(s => s.AusgehendeAbhaengigkeiten)
+            .ThenInclude(d => d.ZielAsset)
             .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
         if (asset == null)
         {
-            return Result<SoftwareAsset>.Failure(AssetErrors.NotFound.Description, AssetErrors.NotFound);
-        };
-        return Result<SoftwareAsset>.Success(asset, "Đã lấy thành công Asset id {id}");
+            return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
+        }
+        return Result<SoftwareAsset>.Success(asset);
     }
     
     public async Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -33,7 +35,7 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         var assets = await _dbContext.SoftwareAssets
             .AsNoTracking()
             .ToListAsync(cancellationToken);
-        return Result<IEnumerable<SoftwareAsset>>.Success(assets, "Đã lấy thành công danh sách Assets.");
+        return Result<IEnumerable<SoftwareAsset>>.Success(assets);
     }
 
     public Task<Result<SoftwareAsset>> GetWithDependenciesAsync(Guid id, CancellationToken cancellationToken = default)

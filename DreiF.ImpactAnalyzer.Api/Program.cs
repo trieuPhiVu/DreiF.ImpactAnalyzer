@@ -1,4 +1,5 @@
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
+using DreiF.ImpactAnalyzer.Api.Application.Services;
 using DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data.DbContext;
@@ -11,8 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ImpactAnalyzerDbContext>(option => 
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// -- Register Services -- //
+builder.Services.AddScoped<ISoftwareAssetService, SoftwareAssetService>();
+
 // -- Register Software Asset Repository -- //
-builder.Services.AddScoped<ISoftwareAssetRepository, SoftwareAssetRepository>();
+// builder.Services.AddScoped<ISoftwareAssetRepository, SoftwareAssetRepository>();
 
 // -- Register Unit of work -- //
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -22,8 +26,12 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// -- Add Controllers -- //
+builder.Services.AddControllers();
 var app = builder.Build();
 
+// Using Routing
+app.UseRouting();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -32,4 +40,5 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.MapControllers();
 app.Run();

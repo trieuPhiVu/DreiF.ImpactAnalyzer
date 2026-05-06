@@ -20,33 +20,32 @@ public class Result
         Message = message;
         ErrorInfo = error;
     }
-    public static Result Success(string message)
+    public static Result Success()
     {
-        return new Result(true, message, Errors.Error.None);
+        return new Result(true, string.Empty, Errors.Error.None);
     }
 
-    public static Result Failure(string message, Error error)
+    public static Result Failure(Error error)
     {
-        return new Result(false, string.Empty, error);
+        return new Result(false, error.Description, error);
     }
 }
 
 public class Result<T> : Result
 {
-    private readonly T? _value;
-
     protected Result(T? value, bool isSuccess, string message, Error error) : base(isSuccess, message, error)
     {
-        _value = value;
+        Value = value;
     }
-    public T Value => IsSuccess ? _value! : throw new InvalidOperationException("Không thể truy cập Value của một Result thất bại.");
-    public static Result<T> Success(T value, string message)
+    public T? Value { get; }
+    
+    public static Result<T> Success(T value)
     {
-        return new Result<T>(value, true, message, Errors.Error.None);
+        return new Result<T>(value, true, string.Empty, Errors.Error.None);
     }
 
-    public new static Result<T> Failure(string message, Error error)
+    public new static Result<T> Failure(Error error)
     {
-        return new Result<T>(default, false, message, error);
+        return new Result<T>(default, false, error.Description, error);
     }
 }

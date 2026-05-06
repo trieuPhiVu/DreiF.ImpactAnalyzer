@@ -22,9 +22,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Application\Services\" />
       <Folder Include="Application\Validators\" />
-      <Folder Include="Controllers\" />
       <Folder Include="Domain\Exceptions\" />
       <Folder Include="Infrastructure\Caching\" />
     </ItemGroup>

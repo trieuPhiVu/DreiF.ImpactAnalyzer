@@ -1,0 +1,12 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
+using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
+
+namespace DreiF.ImpactAnalyzer.Api.Application.Interfaces;
+
+public interface ISoftwareAssetService
+{
+    Task<Result<SoftwareAssetDetailDto>> GetAssetDetailsByIdAsync(Guid id);
+
+    Task<Result<List<SoftwareAssetResponseDto>>>
+        GetAllAssetsAsync();
+}
