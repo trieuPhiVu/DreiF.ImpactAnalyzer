@@ -98,7 +98,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             request.Bezeichnung,
             request.Typ,
             request.Kritikalitaet,
-            request.Systemgruppe,
+            request.SystemGruppe,
             request.TechnischerPfad,
             request.Verantwortlicher,
             request.VerantwortlicherEmail,
