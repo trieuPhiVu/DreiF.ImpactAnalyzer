@@ -18,6 +18,15 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
 
     public async Task<Result<SoftwareAsset>> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        var asset = await _dbContext.SoftwareAssets.FindAsync([id], cancellationToken);
+        if (asset == null)
+        {
+            return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
+        }
+        return Result<SoftwareAsset>.Success(asset);
+    }
+    public async Task<Result<SoftwareAsset>> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
         var asset = await _dbContext.SoftwareAssets
             .AsNoTracking()
             .Include(s => s.AusgehendeAbhaengigkeiten)
@@ -42,18 +51,34 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
     {
         throw new NotImplementedException();
     }
-    public void Update(SoftwareAsset asset)
+    public Result Update(SoftwareAsset asset)
     {
-        throw new NotImplementedException();
+        _dbContext.SoftwareAssets.Update(asset);
+        return Result.Success();
     }
 
-    public void Add(SoftwareAsset asset)
+    public Result Add(SoftwareAsset asset)
     {
-        throw new NotImplementedException();
+        _dbContext.SoftwareAssets.Add(asset);
+        return Result.Success();
     }
 
-    public void Delete(SoftwareAsset asset)
+    public Result Delete(SoftwareAsset asset)
     {
-        throw new NotImplementedException();
+        _dbContext.SoftwareAssets.Remove(asset);
+        return Result.Success();
+    }
+
+    public async Task<Result<bool>> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var exists = await _dbContext.SoftwareAssets
+            .AnyAsync(s=>s.Id == id, cancellationToken);
+        return Result<bool>.Success(exists);
+    }
+
+    public Result AddDependencies(IEnumerable<AssetAbhaengigkeit> dependencies)
+    {
+        _dbContext.Set<AssetAbhaengigkeit>().AddRange(dependencies);
+        return Result.Success();
     }
 }

@@ -48,4 +48,9 @@ public class Result<T> : Result
     {
         return new Result<T>(default, false, error.Description, error);
     }
+    // Cho phép truyền message cụ thể từ fluentvalidation.
+    public new static Result<T> Failure(string customMessage, Error error)
+    {
+        return new Result<T>(default, false, customMessage, error);
+    }
 }
