@@ -9,4 +9,6 @@ public interface ISoftwareAssetService
 
     Task<Result<List<SoftwareAssetResponseDto>>>
         GetAllAssetsAsync();
+
+    Task<Result<Guid>> CreateAssetAsync(CreateSoftwareAssetRequest request, CancellationToken cancellationToken);
 }

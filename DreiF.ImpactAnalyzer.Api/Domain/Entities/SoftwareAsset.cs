@@ -48,6 +48,20 @@ public class SoftwareAsset : BaseEntity
         Verantwortlicher = verantwortlicher;
         VerantwortlicherEmail = verantwortlicherEmail;
     }
+    public SoftwareAsset(string bezeichnung, AssetTyp typ, AssetKritikalitaet kritikalitaet,string systemGruppe, string technischerPfad, string verantwortlicher, string verantwortlicherEmail, int betroffeneNutzerZahl, string kundensegment)
+    {
+        Id = Guid.NewGuid();
+        Bezeichnung = bezeichnung;
+        Typ = typ;
+        Status = AssetStatus.Aktiv;
+        Kritikalitaet = kritikalitaet;
+        SystemGruppe = systemGruppe;
+        TechnischerPfad = technischerPfad;
+        Verantwortlicher = verantwortlicher;
+        VerantwortlicherEmail = verantwortlicherEmail;
+        BetroffeneNutzerZahl = betroffeneNutzerZahl;
+        Kundensegment = kundensegment;
+    }
     // -- Behaviors -- //
     public void PerformAudit()
     {
