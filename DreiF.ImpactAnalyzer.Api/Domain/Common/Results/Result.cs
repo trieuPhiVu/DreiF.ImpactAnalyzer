@@ -29,6 +29,11 @@ public class Result
     {
         return new Result(false, error.Description, error);
     }
+
+    public static Result Failure(string message, Error error)
+    {
+        return new Result(false,  message, error);
+    }
 }
 
 public class Result<T> : Result

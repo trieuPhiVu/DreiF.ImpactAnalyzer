@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 // -- Register Fluent Validation -- //
 builder.Services.AddScoped<IValidator<CreateSoftwareAssetRequest>, CreateSoftwareAssetRequestValidator>();
+builder.Services.AddScoped<IValidator<UpdateSoftwareAssetRequest>, UpdateSoftwareAssetRequestValidator>();
 // -- Register DbContext -- //
 builder.Services.AddDbContext<ImpactAnalyzerDbContext>(option => 
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

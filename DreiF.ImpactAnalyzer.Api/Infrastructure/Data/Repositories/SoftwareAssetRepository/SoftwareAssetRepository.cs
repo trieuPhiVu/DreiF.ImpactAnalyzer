@@ -47,9 +47,16 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         return Result<IEnumerable<SoftwareAsset>>.Success(assets);
     }
 
-    public Task<Result<SoftwareAsset>> GetWithDependenciesAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Result<SoftwareAsset>> GetByIdWithDependenciesAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var asset = await _dbContext.SoftwareAssets
+            .Include(s=>s.AusgehendeAbhaengigkeiten)
+            .FirstOrDefaultAsync(s=>s.Id == id, cancellationToken);
+        if (asset == null)
+        {
+            return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
+        }
+        return Result<SoftwareAsset>.Success(asset);
     }
     public Result Update(SoftwareAsset asset)
     {
@@ -79,6 +86,12 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
     public Result AddDependencies(IEnumerable<AssetAbhaengigkeit> dependencies)
     {
         _dbContext.Set<AssetAbhaengigkeit>().AddRange(dependencies);
+        return Result.Success();
+    }
+
+    public Result RemoveDependencies(IEnumerable<AssetAbhaengigkeit> dependencies)
+    {
+        _dbContext.Set<AssetAbhaengigkeit>().RemoveRange(dependencies);
         return Result.Success();
     }
 }
