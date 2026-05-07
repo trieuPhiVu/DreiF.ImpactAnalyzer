@@ -1,13 +1,17 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Services;
+using DreiF.ImpactAnalyzer.Api.Application.Validators;
 using DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data.DbContext;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data.Repositories.SoftwareAssetRepository;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-
+// -- Register Fluent Validation -- //
+builder.Services.AddScoped<IValidator<CreateSoftwareAssetRequest>, CreateSoftwareAssetRequestValidator>();
 // -- Register DbContext -- //
 builder.Services.AddDbContext<ImpactAnalyzerDbContext>(option => 
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

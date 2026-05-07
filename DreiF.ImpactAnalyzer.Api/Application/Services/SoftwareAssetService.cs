@@ -22,7 +22,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             return Result<SoftwareAssetDetailDto>.Failure(Error.InvalidId);
         }
 
-        var asset = await _unitOfWork.SoftwareAssetRepository.GetByIdAsync(id);
+        var asset = await _unitOfWork.SoftwareAssetRepository.GetWithDetailsAsync(id);
         if (!asset.IsSuccess)
         {
             return Result<SoftwareAssetDetailDto>.Failure(asset.ErrorInfo);
