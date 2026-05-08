@@ -79,6 +79,11 @@ public class SoftwareAsset : BaseEntity
         LastAuditDate = DateTime.UtcNow;
     }
 
+    public void SetAusgehendeAbhaengigkeiten(List<AssetAbhaengigkeit> dependencies)
+    {
+        AusgehendeAbhaengigkeiten =  dependencies;
+    }
+
     // -- Update Metadata Details -- //
     public void UpdateMetaDataDetails(string bezeichnung, AssetTyp typ, AssetStatus status,
         AssetKritikalitaet kritikalitaet,  string systemGruppe, string technischerPfad, string verantwortlicher,

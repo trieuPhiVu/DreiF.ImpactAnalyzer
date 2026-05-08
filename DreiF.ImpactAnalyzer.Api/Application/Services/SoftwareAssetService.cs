@@ -88,6 +88,7 @@ public class SoftwareAssetService : ISoftwareAssetService
         }
 
         // -- kiểm tra xem id dependencies có tồn tại trong hệ thống không -- //
+        // -- BUG: N + 1 query -- //
         if (request.InitialDependencyIds != null && request.InitialDependencyIds.Any())
         {
             foreach (var dependency in request.InitialDependencyIds)
@@ -182,15 +183,16 @@ public class SoftwareAssetService : ISoftwareAssetService
                     return Result.Failure(AssetErrors.NotFound);
                 }
             }
+
+            // -- Khởi tạo phụ thuộc cho những thằng mới -- //
+            var newDependencies = idsToAdd.Select(targetId => new AssetAbhaengigkeit(
+                assetResult.Value.Id,
+                targetId,
+                "Updated via delta logic",
+                false)).ToList();
+            _unitOfWork.SoftwareAssetRepository.AddDependencies(newDependencies);
         }
         
-        // -- Khởi tạo phụ thuộc cho những thằng mới -- //
-        var newDependencies = idsToAdd.Select(targetId => new AssetAbhaengigkeit(
-            assetResult.Value.Id,
-            targetId,
-            "Updated via delta logic",
-            false)).ToList();
-        _unitOfWork.SoftwareAssetRepository.AddDependencies(newDependencies);
         // -- thực thi SaveChanges() -- //
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
