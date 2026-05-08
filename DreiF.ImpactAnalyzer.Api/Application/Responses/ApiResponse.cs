@@ -14,8 +14,8 @@ public class ApiResponse
     public static ApiResponse Failure(Error error)
         => new() { IsSuccess = false, Errors = new List<Error> { error } };
 
-    public static ApiResponse Failure(List<Error> errors)
-        => new() { IsSuccess = false, Errors = errors };
+    public static ApiResponse Failure(IEnumerable<Error> errors)
+        => new() { IsSuccess = false, Errors = errors.ToList() };
 }
 
 public class ApiResponse<T> : ApiResponse
@@ -28,6 +28,6 @@ public class ApiResponse<T> : ApiResponse
     public new static ApiResponse<T> Failure(Error error)
         => new() { IsSuccess = false, Errors = new List<Error> { error } };
 
-    public new static ApiResponse<T> Failure(List<Error> errors)
-        => new() { IsSuccess = false, Errors = errors };
+    public new static ApiResponse<T> Failure(IEnumerable<Error> errors)
+        => new() { IsSuccess = false, Errors = errors.ToList() };
 }

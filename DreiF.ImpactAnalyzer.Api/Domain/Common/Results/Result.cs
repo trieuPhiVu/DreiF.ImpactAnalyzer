@@ -20,6 +20,10 @@ public class Result
         Message = message;
         ErrorInfo = error;
     }
+    protected Result(bool isSuccess, Error error) 
+        : this(isSuccess, error.Description, error) // Gọi lại thằng trên
+    {
+    }
     public static Result Success()
     {
         return new Result(true, string.Empty, Errors.Error.None);
@@ -39,6 +43,11 @@ public class Result
 public class Result<T> : Result
 {
     protected Result(T? value, bool isSuccess, string message, Error error) : base(isSuccess, message, error)
+    {
+        Value = value;
+    }
+
+    protected Result(T? value, bool isSuccess, Error error) : base(isSuccess, error)
     {
         Value = value;
     }

@@ -28,7 +28,7 @@ public class SoftwareAssetService : ISoftwareAssetService
     {
         if (id == Guid.Empty)
         {
-            return Result<SoftwareAssetDetailDto>.Failure(Error.InvalidId);
+            return Result<SoftwareAssetDetailDto>.Failure(AssetErrors.InvalidId);
         }
 
         var asset = await _unitOfWork.SoftwareAssetRepository.GetWithDetailsAsync(id);
@@ -96,7 +96,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                 var existsResult = await _unitOfWork.SoftwareAssetRepository.ExistsAsync(dependency, cancellationToken);
                 if (!existsResult.Value)
                 {
-                    return Result<Guid>.Failure($"Asset phụ thuộc với ID {dependency} không tồn tại", Error.NotFound);
+                    return Result<Guid>.Failure($"Asset phụ thuộc với ID {dependency} không tồn tại", AssetErrors.NotFound);
                 }
             }
         }

@@ -21,7 +21,7 @@ public class SoftwareAssetsController : ControllerBase
         var assetResponseDto = await _service.GetAssetDetailsByIdAsync(id);
         if (!assetResponseDto.IsSuccess)
         {
-            if (assetResponseDto.ErrorInfo == Error.InvalidId)
+            if (assetResponseDto.ErrorInfo == AssetErrors.InvalidId)
             {
                 return BadRequest(new { error = assetResponseDto.ErrorInfo });
             }
