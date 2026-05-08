@@ -6,7 +6,7 @@ public record CreateSoftwareAssetRequest(
     string Bezeichnung,
     AssetTyp Typ,
     AssetKritikalitaet Kritikalitaet,
-    string Systemgruppe,
+    string SystemGruppe,
     string TechnischerPfad,
     string Verantwortlicher,
     string VerantwortlicherEmail,

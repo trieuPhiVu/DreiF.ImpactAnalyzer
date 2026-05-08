@@ -12,12 +12,16 @@ namespace DreiF.ImpactAnalyzer.Api.Application.Services;
 public class SoftwareAssetService : ISoftwareAssetService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IValidator<CreateSoftwareAssetRequest> _softwareAssetValidator;
+    private readonly IValidator<CreateSoftwareAssetRequest> _createSoftwareAssetValidator;
+    private readonly IValidator<UpdateSoftwareAssetRequest> _updateSoftwareAssetValidator;
 
-    public SoftwareAssetService(IUnitOfWork unitOfWork, IValidator<CreateSoftwareAssetRequest> softwareAssetValidator)
+    public SoftwareAssetService(IUnitOfWork unitOfWork,
+        IValidator<CreateSoftwareAssetRequest> createSoftwareAssetValidator,
+        IValidator<UpdateSoftwareAssetRequest> updateSoftwareAssetValidator)
     {
         _unitOfWork = unitOfWork;
-        _softwareAssetValidator = softwareAssetValidator;
+        _createSoftwareAssetValidator = createSoftwareAssetValidator;
+        _updateSoftwareAssetValidator = updateSoftwareAssetValidator;
     }
 
     public async Task<Result<SoftwareAssetDetailDto>> GetAssetDetailsByIdAsync(Guid id)
@@ -72,16 +76,19 @@ public class SoftwareAssetService : ISoftwareAssetService
         return Result<List<SoftwareAssetResponseDto>>.Success(assetResponses);
     }
 
-    public async Task<Result<Guid>> CreateAssetAsync(CreateSoftwareAssetRequest request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> CreateAssetAsync(CreateSoftwareAssetRequest request,
+        CancellationToken cancellationToken)
     {
         // -- Kêu validator ra xét dto -- //
-        var resultValidator = await _softwareAssetValidator.ValidateAsync(request, cancellationToken);
+        var resultValidator = await _createSoftwareAssetValidator.ValidateAsync(request, cancellationToken);
         if (!resultValidator.IsValid)
         {
-            var errorMessages = string.Join(" - ",resultValidator.Errors.Select(e => e.ErrorMessage).ToList());
+            var errorMessages = string.Join(" - ", resultValidator.Errors.Select(e => e.ErrorMessage).ToList());
             return Result<Guid>.Failure(errorMessages, Error.ValidationFailed);
         }
+
         // -- kiểm tra xem id dependencies có tồn tại trong hệ thống không -- //
+        // -- BUG: N + 1 query -- //
         if (request.InitialDependencyIds != null && request.InitialDependencyIds.Any())
         {
             foreach (var dependency in request.InitialDependencyIds)
@@ -93,12 +100,13 @@ public class SoftwareAssetService : ISoftwareAssetService
                 }
             }
         }
+
         // -- khởi tạo asset trên ram -- //
         var newAsset = new SoftwareAsset(
             request.Bezeichnung,
             request.Typ,
             request.Kritikalitaet,
-            request.Systemgruppe,
+            request.SystemGruppe,
             request.TechnischerPfad,
             request.Verantwortlicher,
             request.VerantwortlicherEmail,
@@ -116,9 +124,77 @@ public class SoftwareAssetService : ISoftwareAssetService
                 false));
             _unitOfWork.SoftwareAssetRepository.AddDependencies(assetAbhaengigkeiten);
         }
+
         // -- thực thi  -- //
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         // -- trả về id asset mới -- //
         return Result<Guid>.Success(newAsset.Id);
+    }
+
+    public async Task<Result> UpdateAssetAsync(UpdateSoftwareAssetRequest request, CancellationToken cancellationToken)
+    {
+        // -- kiểm tra đầu vào dto bằng validation -- // 
+        var resultValidator = await _updateSoftwareAssetValidator.ValidateAsync(request, cancellationToken);
+        if (!resultValidator.IsValid)
+        {
+            var errorMessages = string.Join(" - ", resultValidator.Errors.Select(e => e.ErrorMessage).ToList());
+            return Result.Failure(errorMessages, Error.ValidationFailed);
+        }
+
+        // -- lấy thông tin chi tiết của Asset bao gồm chuỗi phụ thuộc Ausgehen (những thằng Asset cần để chạy) -- //
+        var assetResult =
+            await _unitOfWork.SoftwareAssetRepository.GetByIdWithDependenciesAsync(request.Id, cancellationToken);
+        if (!assetResult.IsSuccess)
+        {
+            return Result.Failure(AssetErrors.NotFound);
+        }
+
+        // -- cập nhật các thông tin meta data cơ bản -- //
+        assetResult.Value!.UpdateMetaDataDetails(request.Bezeichnung, request.Typ, request.Status,
+            request.Kritikalitaet, request.SystemGruppe,
+            request.TechnischerPfad, request.Verantwortlicher, request.VerantwortlicherEmail,
+            request.BetroffeneNutzerZahl, request.Kundensegment);
+        
+        // -- Xử lý Delta Dependency -- //
+        var currentDependencies = assetResult.Value.AusgehendeAbhaengigkeiten.ToList();
+        var currentDependencyIds = currentDependencies.Select(a => a.ZielAssetId).ToList();
+        var newDependencyIds = request.DependencyIds.Count > 0 ? request.DependencyIds : new List<Guid>();
+        
+        // -- Dựa vào list phụ thuộc Ausgehen và list truyền vào -- //
+        // -- Xác định được dependency thêm và xóa thông qua phép hiệu của tập hợp Set -- //
+        // -- idToRemove = currentDependencyIds EXCEPT newDependencyIds -- //
+        var idsToRemove = currentDependencyIds.Except(newDependencyIds).ToList();
+        if (idsToRemove.Any())
+        {
+            var dependenciesToRemove = currentDependencies.Where(a=>idsToRemove.Contains(a.ZielAssetId)).ToList();
+            _unitOfWork.SoftwareAssetRepository.RemoveDependencies(dependenciesToRemove);
+        }
+        
+        // -- idToAdd = newDependencyIds EXCEPT currentDependencyIds -- //
+        var idsToAdd = newDependencyIds.Except(currentDependencyIds).ToList();
+        if (idsToAdd.Any())
+        {
+            // -- Kiểm tra những thằng được thêm có tồn tại không -- //
+            foreach (var targetId in idsToAdd)
+            {
+                var existsResult = await _unitOfWork.SoftwareAssetRepository.ExistsAsync(targetId, cancellationToken);
+                if (!existsResult.Value)
+                {
+                    return Result.Failure(AssetErrors.NotFound);
+                }
+            }
+
+            // -- Khởi tạo phụ thuộc cho những thằng mới -- //
+            var newDependencies = idsToAdd.Select(targetId => new AssetAbhaengigkeit(
+                assetResult.Value.Id,
+                targetId,
+                "Updated via delta logic",
+                false)).ToList();
+            _unitOfWork.SoftwareAssetRepository.AddDependencies(newDependencies);
+        }
+        
+        // -- thực thi SaveChanges() -- //
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
     }
 }

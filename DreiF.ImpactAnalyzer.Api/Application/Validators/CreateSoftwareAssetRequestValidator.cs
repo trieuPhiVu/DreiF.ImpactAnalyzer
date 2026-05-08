@@ -24,7 +24,7 @@ public class CreateSoftwareAssetRequestValidator : AbstractValidator<CreateSoftw
             .IsInEnum().WithMessage("Trạng thái Asset này không hợp lệ");
         
         // Thông tin kĩ thuật
-        RuleFor(s => s.Systemgruppe)
+        RuleFor(s => s.SystemGruppe)
             .NotEmpty().WithMessage("Tên nhóm hệ thống không được để trống")
             .MaximumLength(100).WithMessage("Tên nhóm hệ thống chỉ chứa tối đa 100 kí tự");
         RuleFor(s => s.TechnischerPfad)

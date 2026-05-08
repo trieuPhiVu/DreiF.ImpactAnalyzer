@@ -19,6 +19,7 @@ public class SoftwareAssetServiceTests
     private readonly Mock<ISoftwareAssetRepository> _repoMock;
     private readonly Mock<IUnitOfWork> _unitOfWork;
     private readonly Mock<IValidator<CreateSoftwareAssetRequest>> _validator;
+    private readonly Mock<IValidator<UpdateSoftwareAssetRequest>> _validatorUpdate;
     private readonly ISoftwareAssetService _service;
 
     public SoftwareAssetServiceTests()
@@ -27,10 +28,11 @@ public class SoftwareAssetServiceTests
         _repoMock = new Mock<ISoftwareAssetRepository>();
         _unitOfWork = new Mock<IUnitOfWork>();
         _validator = new Mock<IValidator<CreateSoftwareAssetRequest>>();
+        _validatorUpdate = new Mock<IValidator<UpdateSoftwareAssetRequest>>();
 
         // -- Gắn các mock vào trong Service -- //
         _service = new SoftwareAssetService(_unitOfWork.Object,
-            _validator.Object);
+            _validator.Object, _validatorUpdate.Object);
     }
 
     // -- HAPPY CASE -- //
@@ -115,7 +117,7 @@ public class SoftwareAssetServiceTests
             "Finance", "https://git...", "IT_Sicherheit", "bandreif.de", 1000, "BRR",
             new List<Guid>());
         // -- Giả lập validator trả về IsValid là false
-        _validator.Setup(v => v.ValidateAsync(It.IsAny<CreateSoftwareAssetRequest>(), It.IsAny<CancellationToken>()))
+        _validator.Setup(v => v.ValidateAsync(request, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult(new List<FluentValidation.Results.ValidationFailure>
             {
                 new FluentValidation.Results.ValidationFailure("Bezeichnung", "Tên Asset khng được để trống"),
