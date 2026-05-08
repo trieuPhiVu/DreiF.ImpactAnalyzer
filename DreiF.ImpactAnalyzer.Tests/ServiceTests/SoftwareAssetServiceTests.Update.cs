@@ -10,6 +10,7 @@ using FluentAssertions;
 using FluentValidation;
 using FluentValidation.Results;
 using Moq;
+using ValidationResult = FluentValidation.Results.ValidationResult;
 
 namespace DreiF.ImpactAnalyzer.Tests.ServiceTests;
 

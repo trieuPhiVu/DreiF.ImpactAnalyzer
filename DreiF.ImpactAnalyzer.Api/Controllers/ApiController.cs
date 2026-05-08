@@ -1,5 +1,7 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Responses;
+using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using Microsoft.AspNetCore.Components.Forms.Mapping;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +10,17 @@ namespace DreiF.ImpactAnalyzer.Api.Controllers;
 [ApiController]
 public abstract class ApiController : ControllerBase
 {
+    protected IActionResult HandleResult(Result result)
+    {
+        if (result.IsSuccess)
+        {
+            // Trả về cái vỏ thành công chuẩn, không chứa data (thường là 200 OK)
+            return Ok(ApiResponse.Success()); 
+        }
+
+        // Nếu thất bại, để MapError lo việc dán tem HTTP Status Code
+        return MapError(result);
+    }
     protected IActionResult HandleResult<T>(Result<T> result)
     {
         if (result.IsSuccess)

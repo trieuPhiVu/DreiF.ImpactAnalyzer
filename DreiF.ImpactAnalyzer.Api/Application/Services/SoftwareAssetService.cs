@@ -83,8 +83,8 @@ public class SoftwareAssetService : ISoftwareAssetService
         var resultValidator = await _createSoftwareAssetValidator.ValidateAsync(request, cancellationToken);
         if (!resultValidator.IsValid)
         {
-            var errorMessages = string.Join(" - ", resultValidator.Errors.Select(e => e.ErrorMessage).ToList());
-            return Result<Guid>.Failure(errorMessages, Error.ValidationFailed);
+            var errors = resultValidator.Errors.Select(e => new Error(e.PropertyName, e.ErrorMessage)).ToArray();
+            return ValidationResult<Guid>.WithErrors(errors);
         }
 
         // -- kiểm tra xem id dependencies có tồn tại trong hệ thống không -- //
@@ -137,8 +137,8 @@ public class SoftwareAssetService : ISoftwareAssetService
         var resultValidator = await _updateSoftwareAssetValidator.ValidateAsync(request, cancellationToken);
         if (!resultValidator.IsValid)
         {
-            var errorMessages = string.Join(" - ", resultValidator.Errors.Select(e => e.ErrorMessage).ToList());
-            return Result.Failure(errorMessages, Error.ValidationFailed);
+            var errors = resultValidator.Errors.Select(e => new Error(e.PropertyName, e.ErrorMessage)).ToArray();
+            return ValidationResult.WithErrors(errors);
         }
 
         // -- lấy thông tin chi tiết của Asset bao gồm chuỗi phụ thuộc Ausgehen (những thằng Asset cần để chạy) -- //

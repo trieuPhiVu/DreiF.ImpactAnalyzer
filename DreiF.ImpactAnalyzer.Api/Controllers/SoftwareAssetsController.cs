@@ -1,4 +1,6 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
+using DreiF.ImpactAnalyzer.Api.Application.Responses;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,7 +8,7 @@ namespace DreiF.ImpactAnalyzer.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/software-assets")]
-public class SoftwareAssetsController : ControllerBase
+public class SoftwareAssetsController : ApiController
 {
     private readonly ISoftwareAssetService _service;
 
@@ -15,28 +17,41 @@ public class SoftwareAssetsController : ControllerBase
         _service = service;
     }
 
-    [HttpGet($"{{id:guid}}")]
+    [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetAssetDetailsByIdAsync(Guid id)
     {
         var assetResponseDto = await _service.GetAssetDetailsByIdAsync(id);
-        if (!assetResponseDto.IsSuccess)
-        {
-            if (assetResponseDto.ErrorInfo == AssetErrors.InvalidId)
-            {
-                return BadRequest(new { error = assetResponseDto.ErrorInfo });
-            }
-            else if(assetResponseDto.ErrorInfo == AssetErrors.NotFound)
-            {
-                return NotFound(new { error = assetResponseDto.ErrorInfo });
-            }
-        }
-        return Ok(assetResponseDto.Value);
+        return HandleResult(assetResponseDto);
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAllAssetsAsync()
     {
         var assetResponses = await _service.GetAllAssetsAsync();
-        return Ok(assetResponses.Value!.ToList());
+        return HandleResult(assetResponses);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateAssetAsync([FromBody] CreateSoftwareAssetRequest dto, CancellationToken ct)
+    {
+        var assetResponse = await _service.CreateAssetAsync(dto, ct);
+        // Nếu ông muốn trả về 201 Created (Đúng chuẩn REST)
+        if (assetResponse.IsSuccess)
+        {
+            return CreatedAtAction(
+                nameof(GetAssetDetailsByIdAsync),
+                new { id = assetResponse.Value },
+                ApiResponse<Guid>.Success(assetResponse.Value!));
+        }
+
+        return HandleResult(assetResponse);
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> UpdateAssetAsync(Guid id,[FromBody] UpdateSoftwareAssetRequest dto, CancellationToken ct)
+    {
+        if (id != dto.Id) return BadRequest(ApiResponse.Failure(AssetErrors.InvalidId));
+        var assetResponse = await _service.UpdateAssetAsync(dto, ct);
+        return HandleResult(assetResponse);
     }
 }
