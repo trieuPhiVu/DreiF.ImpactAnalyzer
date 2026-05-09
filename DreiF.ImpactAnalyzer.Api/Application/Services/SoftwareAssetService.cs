@@ -208,4 +208,34 @@ public class SoftwareAssetService : ISoftwareAssetService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
+
+    public async Task<Result> DeleteAssetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        if (id == Guid.Empty)
+        {
+            return Result.Failure(AssetErrors.InvalidId);
+        }
+        // -- Tìm thằng Asset cần xóa -- //
+        var assetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdWithDeletedAsync(id, cancellationToken);
+        if (!assetResult.IsSuccess)
+        {
+            return Result.Failure(AssetErrors.NotFound);
+        }
+
+        if (assetResult.Value.IsDeleted)
+        {
+            return Result.Failure(AssetErrors.AlreadyDeleted);
+        }
+        // -- Kiểm tra xem có thằng nào đang phụ thuộc hướng trong không -- //
+        var allowResult = await _unitOfWork.SoftwareAssetRepository.HasEingehendeDependenciesAsync(id, cancellationToken);
+        if (!allowResult.IsSuccess)
+        {
+            return Result.Failure(AssetErrors.HasEingehendeDependencies);
+        }
+        // -- Thực hiện lệnh xóa -- //
+        _unitOfWork.SoftwareAssetRepository.Delete(assetResult.Value);
+        // -- Thực thi -- //
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
 }

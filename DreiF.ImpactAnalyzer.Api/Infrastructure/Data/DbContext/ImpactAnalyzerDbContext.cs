@@ -114,6 +114,7 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
         var now = DateTime.UtcNow;
 
         // 2. Insert 15 SoftwareAssets (Dùng Anonymous Object để ép ID cố định)
+        // 2. Insert 15 SoftwareAssets
         modelBuilder.Entity<SoftwareAsset>().HasData(
             // --- TẦNG INFRASTRUCTURE ---
             new
@@ -122,14 +123,15 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 800, SystemGruppe = "Identity",
                 TechnischerPfad = "auth.dreif.local", Verantwortlicher = "IT-Sec",
                 VerantwortlicherEmail = "sec@dreif.de", CreatedAt = now, Kundensegment = "Internal",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false // <-- Thêm ở đây
             },
             new
             {
                 Id = idDbEAkte, Bezeichnung = "E-Akte Hauptdatenbank", Typ = AssetTyp.DB, Status = (AssetStatus)1,
                 Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 25000, SystemGruppe = "Data",
                 TechnischerPfad = "db-eakte.dreif.local", Verantwortlicher = "DBA",
-                VerantwortlicherEmail = "dba@dreif.de", CreatedAt = now, Kundensegment = "Core", DokumentationsLink = ""
+                VerantwortlicherEmail = "dba@dreif.de", CreatedAt = now, Kundensegment = "Core",
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
@@ -137,7 +139,7 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0, SystemGruppe = "Data",
                 TechnischerPfad = "archiv.dreif.local", Verantwortlicher = "Compliance",
                 VerantwortlicherEmail = "comp@dreif.de", CreatedAt = now, Kundensegment = "Compliance",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
@@ -145,7 +147,7 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "Data",
                 TechnischerPfad = "elastic.dreif.local", Verantwortlicher = "DBA",
                 VerantwortlicherEmail = "dba@dreif.de", CreatedAt = now, Kundensegment = "Internal",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
 
             // --- TẦNG SERVICE/API/DLL ---
@@ -155,14 +157,15 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 10000, SystemGruppe = "Business Logic",
                 TechnischerPfad = "/api/v2/akten", Verantwortlicher = "Core-Team",
                 VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Core",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
                 Id = idApiInstitut, Bezeichnung = "Technik-Institut B2B Gateway", Typ = AssetTyp.API,
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 500,
                 SystemGruppe = "Integration", TechnischerPfad = "/api/institut", Verantwortlicher = "Integration-Team",
-                VerantwortlicherEmail = "int@dreif.de", CreatedAt = now, Kundensegment = "B2B", DokumentationsLink = ""
+                VerantwortlicherEmail = "int@dreif.de", CreatedAt = now, Kundensegment = "B2B",
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
@@ -170,14 +173,15 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 8000,
                 SystemGruppe = "Security", TechnischerPfad = "/api/sign", Verantwortlicher = "IT-Sec",
                 VerantwortlicherEmail = "sec@dreif.de", CreatedAt = now, Kundensegment = "Security",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
                 Id = idDllAz, Bezeichnung = "DreiF.Aktenzeichen.Parser.dll", Typ = AssetTyp.DLL,
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
                 SystemGruppe = "Shared", TechnischerPfad = "nuget/Aktenzeichen", Verantwortlicher = "Core-Team",
-                VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Dev", DokumentationsLink = ""
+                VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Dev",
+                DokumentationsLink = "", IsDeleted = false
             },
 
             // --- TẦNG FRONTEND / WEB APP ---
@@ -187,14 +191,15 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 800,
                 SystemGruppe = "Frontend", TechnischerPfad = "client.dreif.de", Verantwortlicher = "Web-Team",
                 VerantwortlicherEmail = "web@dreif.de", CreatedAt = now, Kundensegment = "Gov-Staff",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
                 Id = idWebInstitut, Bezeichnung = "Instituts-Extranet", Typ = AssetTyp.Web, Status = (AssetStatus)1,
                 Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 500, SystemGruppe = "Frontend",
                 TechnischerPfad = "extranet.dreif.de", Verantwortlicher = "Web-Team",
-                VerantwortlicherEmail = "web@dreif.de", CreatedAt = now, Kundensegment = "B2B", DokumentationsLink = ""
+                VerantwortlicherEmail = "web@dreif.de", CreatedAt = now, Kundensegment = "B2B",
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
@@ -202,7 +207,7 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 25000, SystemGruppe = "Frontend",
                 TechnischerPfad = "portal.dreif.de", Verantwortlicher = "Web-Team",
                 VerantwortlicherEmail = "web@dreif.de", CreatedAt = now, Kundensegment = "Public",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
 
             // --- TẦNG BACKGROUND JOB / WORKER ---
@@ -212,7 +217,7 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
                 SystemGruppe = "Processing", TechnischerPfad = "worker/ocr", Verantwortlicher = "AI-Team",
                 VerantwortlicherEmail = "ai@dreif.de", CreatedAt = now, Kundensegment = "Internal",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
@@ -220,7 +225,7 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
                 SystemGruppe = "Automation", TechnischerPfad = "cron/archiv", Verantwortlicher = "Compliance",
                 VerantwortlicherEmail = "comp@dreif.de", CreatedAt = now, Kundensegment = "Compliance",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
@@ -228,116 +233,127 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
                 Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
                 SystemGruppe = "Automation", TechnischerPfad = "cron/status", Verantwortlicher = "Core-Team",
                 VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Internal",
-                DokumentationsLink = ""
+                DokumentationsLink = "", IsDeleted = false
             },
             new
             {
                 Id = idScriptAudit, Bezeichnung = "Audit-Log Exporter", Typ = AssetTyp.Script, Status = (AssetStatus)1,
                 Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0, SystemGruppe = "Security",
                 TechnischerPfad = "ps/audit.ps1", Verantwortlicher = "IT-Sec", VerantwortlicherEmail = "sec@dreif.de",
-                CreatedAt = now, Kundensegment = "Audit", DokumentationsLink = ""
+                CreatedAt = now, Kundensegment = "Audit", DokumentationsLink = "", IsDeleted = false
             }
         );
 
         // 3. Insert Quan hệ (E-Akte Dependency Graph)
+        // 3. Insert Quan hệ
         modelBuilder.Entity<AssetAbhaengigkeit>().HasData(
-            // Core gọi Data
             new
             {
                 QuellAssetId = idApiAkten, ZielAssetId = idDbEAkte, Nutzungskontext = "Đọc/Ghi dữ liệu hồ sơ chính",
-                IstKritisch = true, CreatedAt = now
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
             },
             new
             {
                 QuellAssetId = idApiAkten, ZielAssetId = idDbCache,
-                Nutzungskontext = "Tìm kiếm hồ sơ nhanh qua Elastic", IstKritisch = false, CreatedAt = now
-            }, // Mất cache vẫn lấy từ DB được
+                Nutzungskontext = "Tìm kiếm hồ sơ nhanh qua Elastic", IstKritisch = false, CreatedAt = now,
+                IsDeleted = false
+            },
             new
             {
                 QuellAssetId = idApiAkten, ZielAssetId = idDllAz, Nutzungskontext = "Validate định dạng Aktenzeichen",
-                IstKritisch = true, CreatedAt = now
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
             },
-
-            // Gateway & External
             new
             {
                 QuellAssetId = idApiInstitut, ZielAssetId = idApiAkten,
-                Nutzungskontext = "Chuyển tiếp yêu cầu từ Viện kỹ thuật vào Core", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Chuyển tiếp yêu cầu từ Viện kỹ thuật vào Core", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
             new
             {
                 QuellAssetId = idApiInstitut, ZielAssetId = idServiceSignatur,
-                Nutzungskontext = "Ký số biên bản cấp phép kỹ thuật", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Ký số biên bản cấp phép kỹ thuật", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
-
-            // Frontend gọi API
             new
             {
                 QuellAssetId = idWebSachbearbeiter, ZielAssetId = idApiAkten,
-                Nutzungskontext = "Chuyên viên tra cứu và duyệt hồ sơ", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Chuyên viên tra cứu và duyệt hồ sơ", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
             new
             {
                 QuellAssetId = idWebSachbearbeiter, ZielAssetId = idAd, Nutzungskontext = "Xác thực SSO của cơ quan",
-                IstKritisch = true, CreatedAt = now
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
             },
             new
             {
                 QuellAssetId = idWebInstitut, ZielAssetId = idApiInstitut,
-                Nutzungskontext = "Cán bộ Viện tải hồ sơ kỹ thuật về xem", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Cán bộ Viện tải hồ sơ kỹ thuật về xem", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
             new
             {
                 QuellAssetId = idWebPortal, ZielAssetId = idApiAkten,
-                Nutzungskontext = "Người dân/doanh nghiệp nộp hồ sơ mới", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Người dân/doanh nghiệp nộp hồ sơ mới", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
-
-            // Worker & Jobs (Tạo cấu trúc chằng chịt)
             new
             {
                 QuellAssetId = idWorkerOcr, ZielAssetId = idDbEAkte,
-                Nutzungskontext = "Lấy file PDF quét chữ và lưu text lại vào DB", IstKritisch = false, CreatedAt = now
+                Nutzungskontext = "Lấy file PDF quét chữ và lưu text lại vào DB", IstKritisch = false, CreatedAt = now,
+                IsDeleted = false
             },
             new
             {
                 QuellAssetId = idJobArchiv, ZielAssetId = idDbEAkte,
-                Nutzungskontext = "Đọc các hồ sơ đã đóng (geschlossen)", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Đọc các hồ sơ đã đóng (geschlossen)", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
             new
             {
                 QuellAssetId = idJobArchiv, ZielAssetId = idDbArchiv,
-                Nutzungskontext = "Lưu hồ sơ vào kho lưu trữ lạnh 10 năm", IstKritisch = true, CreatedAt = now
+                Nutzungskontext = "Lưu hồ sơ vào kho lưu trữ lạnh 10 năm", IstKritisch = true, CreatedAt = now,
+                IsDeleted = false
             },
             new
             {
                 QuellAssetId = idJobArchiv, ZielAssetId = idServiceSignatur,
                 Nutzungskontext = "Đóng dấu thời gian (Time-stamp) trước khi lưu trữ", IstKritisch = true,
-                CreatedAt = now
-            }, // Cấu trúc kim cương xuất hiện ở đây
-
-            // Security
+                CreatedAt = now, IsDeleted = false
+            },
             new
             {
                 QuellAssetId = idScriptAudit, ZielAssetId = idDbEAkte,
-                Nutzungskontext = "Trích xuất nhật ký truy cập hồ sơ mật", IstKritisch = false, CreatedAt = now
+                Nutzungskontext = "Trích xuất nhật ký truy cập hồ sơ mật", IstKritisch = false, CreatedAt = now,
+                IsDeleted = false
             }
         );
+        // -- Ép EF Core tự động bỏ qua những thằng IsDeleted = true -- //
+        modelBuilder.Entity<SoftwareAsset>().HasQueryFilter(s => !s.IsDeleted);
     }
 
-    // -- Sử dụng interceptor để tự cập nhật CreateAt and ModifiedAt lúc gọi SaveChange
+    // -- Sử dụng interceptor để tự cập nhật CreateAt and ModifiedAt lúc gọi SaveChange -- //
+    // -- Đồng thời cập nhật cho soft delete -- //
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var entries = ChangeTracker
-            .Entries()
-            .Where(e => e.Entity is BaseEntity && (e.State == EntityState.Added || e.State == EntityState.Modified));
-
-        foreach (var entityEntry in entries)
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
         {
-            ((BaseEntity)entityEntry.Entity).ModifiedAt = DateTime.UtcNow;
-
-            if (entityEntry.State == EntityState.Added)
+            switch (entry.State)
             {
-                ((BaseEntity)entityEntry.Entity).CreatedAt = DateTime.UtcNow;
+                case EntityState.Added:
+                    entry.Entity.CreatedAt = DateTime.UtcNow;
+                    break;
+                case EntityState.Modified:
+                    entry.Entity.ModifiedAt = DateTime.UtcNow;
+                    break;
+                case EntityState.Deleted:
+                    // -- Chặn đứng việc xóa thật ra khỏi DB -- //
+                    entry.State = EntityState.Modified;
+                    // -- Cập nhật soft delete -- //
+                    entry.Entity.IsDeleted = true;
+                    entry.Entity.DeletedAt = DateTime.UtcNow;
+                    break;
             }
         }
 

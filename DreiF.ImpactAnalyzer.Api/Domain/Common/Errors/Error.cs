@@ -23,4 +23,11 @@ public static class AssetErrors
     
     // Lỗi logic nghiệp vụ khác (ví dụ: Asset đã bị xóa)
     public static readonly Error AlreadyArchived = new("Asset.AlreadyArchived", "Asset này đã được lưu trữ, không thể chỉnh sửa.");
+    
+    // Lỗi logic nghiệp vụ khi còn phụ thuộc hướng trong không được xoa
+    public static readonly Error HasEingehendeDependencies = new("Asset.HasEingehendeDependencies",
+        "Asset này vẫn còn những thằng khác đang sử dụng không được phép xóa.");
+
+    public static readonly Error
+        AlreadyDeleted = new("Asset.AlreadyDeleted", "Asset đã bị xóa không thể tiếp tục xóa.");
 }
