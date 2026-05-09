@@ -1,5 +1,6 @@
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
+using DreiF.ImpactAnalyzer.Api.Domain.Common;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
@@ -61,9 +62,18 @@ public class SoftwareAssetService : ISoftwareAssetService
         return Result<SoftwareAssetDetailDto>.Success(assetResponse);
     }
 
-    public async Task<Result<List<SoftwareAssetResponseDto>>> GetAllAssetsAsync()
+    public async Task<Result<List<SoftwareAssetResponseDto>>> GetAllAssetsAsync(AssetFilterDto filter)
     {
-        var assets = await _unitOfWork.SoftwareAssetRepository.GetAllAsync();
+        var criteria = new AssetFilterCriteria(
+            filter.Bezeichnung,
+            filter.Typ,
+            filter.Status,
+            filter.Kritikalitaet,
+            filter.SystemGruppe,
+            filter.VerantwortlicherEmail,
+            filter.AuditBeforeDate,
+            filter.MinBetroffeneNutzer);
+        var assets = await _unitOfWork.SoftwareAssetRepository.GetAllAsync(criteria);
         var assetResponses = assets.Value!.Select(a => new SoftwareAssetResponseDto()
         {
             Id = a.Id,
@@ -96,7 +106,8 @@ public class SoftwareAssetService : ISoftwareAssetService
                 var existsResult = await _unitOfWork.SoftwareAssetRepository.ExistsAsync(dependency, cancellationToken);
                 if (!existsResult.Value)
                 {
-                    return Result<Guid>.Failure($"Asset phụ thuộc với ID {dependency} không tồn tại", AssetErrors.NotFound);
+                    return Result<Guid>.Failure($"Asset phụ thuộc với ID {dependency} không tồn tại",
+                        AssetErrors.NotFound);
                 }
             }
         }
@@ -154,22 +165,22 @@ public class SoftwareAssetService : ISoftwareAssetService
             request.Kritikalitaet, request.SystemGruppe,
             request.TechnischerPfad, request.Verantwortlicher, request.VerantwortlicherEmail,
             request.BetroffeneNutzerZahl, request.Kundensegment);
-        
+
         // -- Xử lý Delta Dependency -- //
         var currentDependencies = assetResult.Value.AusgehendeAbhaengigkeiten.ToList();
         var currentDependencyIds = currentDependencies.Select(a => a.ZielAssetId).ToList();
         var newDependencyIds = request.DependencyIds.Count > 0 ? request.DependencyIds : new List<Guid>();
-        
+
         // -- Dựa vào list phụ thuộc Ausgehen và list truyền vào -- //
         // -- Xác định được dependency thêm và xóa thông qua phép hiệu của tập hợp Set -- //
         // -- idToRemove = currentDependencyIds EXCEPT newDependencyIds -- //
         var idsToRemove = currentDependencyIds.Except(newDependencyIds).ToList();
         if (idsToRemove.Any())
         {
-            var dependenciesToRemove = currentDependencies.Where(a=>idsToRemove.Contains(a.ZielAssetId)).ToList();
+            var dependenciesToRemove = currentDependencies.Where(a => idsToRemove.Contains(a.ZielAssetId)).ToList();
             _unitOfWork.SoftwareAssetRepository.RemoveDependencies(dependenciesToRemove);
         }
-        
+
         // -- idToAdd = newDependencyIds EXCEPT currentDependencyIds -- //
         var idsToAdd = newDependencyIds.Except(currentDependencyIds).ToList();
         if (idsToAdd.Any())
@@ -192,7 +203,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                 false)).ToList();
             _unitOfWork.SoftwareAssetRepository.AddDependencies(newDependencies);
         }
-        
+
         // -- thực thi SaveChanges() -- //
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();

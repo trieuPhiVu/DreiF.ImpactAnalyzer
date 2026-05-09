@@ -1,3 +1,4 @@
+using DreiF.ImpactAnalyzer.Api.Domain.Common;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
 
@@ -11,7 +12,7 @@ public interface ISoftwareAssetRepository
     // Lấy Asset kèm theo toàn bộ Depencencies của nó (dùng cho DFS)
     Task<Result<SoftwareAsset>> GetByIdWithDependenciesAsync(Guid id, CancellationToken cancellationToken = default);
     // Lấy tất cả để làm danh sách
-    Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(AssetFilterCriteria criteria, CancellationToken cancellationToken = default);
     // Các hàm thay đổi trạng thái (thao tác trên RAM nên không cần async)
     Result Update(SoftwareAsset asset);
     Result Add(SoftwareAsset asset);

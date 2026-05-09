@@ -25,9 +25,9 @@ public class SoftwareAssetsController : ApiController
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllAssetsAsync()
+    public async Task<IActionResult> GetAllAssetsAsync([FromQuery] AssetFilterDto filter)
     {
-        var assetResponses = await _service.GetAllAssetsAsync();
+        var assetResponses = await _service.GetAllAssetsAsync(filter);
         return HandleResult(assetResponses);
     }
 

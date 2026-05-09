@@ -1,3 +1,4 @@
+using DreiF.ImpactAnalyzer.Api.Domain.Common;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
@@ -39,11 +40,52 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         return Result<SoftwareAsset>.Success(asset);
     }
     
-    public async Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(AssetFilterCriteria criteria, CancellationToken cancellationToken = default)
     {
-        var assets = await _dbContext.SoftwareAssets
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
+        var query = _dbContext.SoftwareAssets
+            .AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(criteria.Bezeichnung))
+        {
+            query = query.Where(s=>s.Bezeichnung.Contains(criteria.Bezeichnung));
+        }
+
+        if (criteria.Typ.HasValue)
+        {
+            query = query.Where(s=>s.Typ == criteria.Typ.Value);
+        }
+
+        if (criteria.Status.HasValue)
+        {
+            query = query.Where(s=>s.Status == criteria.Status.Value);
+        }
+
+        if (criteria.Kritikalitaet.HasValue)
+        {
+            query = query.Where(s=>s.Kritikalitaet == criteria.Kritikalitaet.Value);
+        }
+
+        if (!string.IsNullOrEmpty(criteria.SystemGruppe))
+        {
+            query = query.Where(s => s.SystemGruppe.Contains(criteria.SystemGruppe));
+        }
+
+        if (!string.IsNullOrEmpty(criteria.VerantwortlicherEmail))
+        {
+            query = query.Where(s=>s.VerantwortlicherEmail == criteria.VerantwortlicherEmail);
+        }
+
+        if (criteria.AuditBeforeDate.HasValue)
+        {
+            query = query.Where(s=>s.LastAuditDate <= criteria.AuditBeforeDate.Value);
+        }
+
+        if (criteria.MinBetroffeneNutzer.HasValue)
+        {
+            query = query.Where(s=>s.BetroffeneNutzerZahl >= criteria.MinBetroffeneNutzer.Value);
+        }
+
+        query = query.OrderBy(s => s.Bezeichnung);
+        var assets = await query.ToListAsync(cancellationToken);
         return Result<IEnumerable<SoftwareAsset>>.Success(assets);
     }
 
