@@ -24,8 +24,10 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         {
             return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
         }
+
         return Result<SoftwareAsset>.Success(asset);
     }
+
     public async Task<Result<SoftwareAsset>> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var asset = await _dbContext.SoftwareAssets
@@ -37,31 +39,33 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         {
             return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
         }
+
         return Result<SoftwareAsset>.Success(asset);
     }
-    
-    public async Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(AssetFilterCriteria criteria, CancellationToken cancellationToken = default)
+
+    public async Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(AssetFilterCriteria criteria,
+        CancellationToken cancellationToken = default)
     {
         var query = _dbContext.SoftwareAssets
             .AsNoTracking();
         if (!string.IsNullOrWhiteSpace(criteria.Bezeichnung))
         {
-            query = query.Where(s=>s.Bezeichnung.Contains(criteria.Bezeichnung));
+            query = query.Where(s => s.Bezeichnung.Contains(criteria.Bezeichnung));
         }
 
         if (criteria.Typ.HasValue)
         {
-            query = query.Where(s=>s.Typ == criteria.Typ.Value);
+            query = query.Where(s => s.Typ == criteria.Typ.Value);
         }
 
         if (criteria.Status.HasValue)
         {
-            query = query.Where(s=>s.Status == criteria.Status.Value);
+            query = query.Where(s => s.Status == criteria.Status.Value);
         }
 
         if (criteria.Kritikalitaet.HasValue)
         {
-            query = query.Where(s=>s.Kritikalitaet == criteria.Kritikalitaet.Value);
+            query = query.Where(s => s.Kritikalitaet == criteria.Kritikalitaet.Value);
         }
 
         if (!string.IsNullOrEmpty(criteria.SystemGruppe))
@@ -71,17 +75,17 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
 
         if (!string.IsNullOrEmpty(criteria.VerantwortlicherEmail))
         {
-            query = query.Where(s=>s.VerantwortlicherEmail == criteria.VerantwortlicherEmail);
+            query = query.Where(s => s.VerantwortlicherEmail == criteria.VerantwortlicherEmail);
         }
 
         if (criteria.AuditBeforeDate.HasValue)
         {
-            query = query.Where(s=>s.LastAuditDate <= criteria.AuditBeforeDate.Value);
+            query = query.Where(s => s.LastAuditDate <= criteria.AuditBeforeDate.Value);
         }
 
         if (criteria.MinBetroffeneNutzer.HasValue)
         {
-            query = query.Where(s=>s.BetroffeneNutzerZahl >= criteria.MinBetroffeneNutzer.Value);
+            query = query.Where(s => s.BetroffeneNutzerZahl >= criteria.MinBetroffeneNutzer.Value);
         }
 
         query = query.OrderBy(s => s.Bezeichnung);
@@ -89,17 +93,20 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         return Result<IEnumerable<SoftwareAsset>>.Success(assets);
     }
 
-    public async Task<Result<SoftwareAsset>> GetByIdWithDependenciesAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Result<SoftwareAsset>> GetByIdWithDependenciesAsync(Guid id,
+        CancellationToken cancellationToken = default)
     {
         var asset = await _dbContext.SoftwareAssets
-            .Include(s=>s.AusgehendeAbhaengigkeiten)
-            .FirstOrDefaultAsync(s=>s.Id == id, cancellationToken);
+            .Include(s => s.AusgehendeAbhaengigkeiten)
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
         if (asset == null)
         {
             return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
         }
+
         return Result<SoftwareAsset>.Success(asset);
     }
+
     public Result Update(SoftwareAsset asset)
     {
         _dbContext.SoftwareAssets.Update(asset);
@@ -121,7 +128,7 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
     public async Task<Result<bool>> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var exists = await _dbContext.SoftwareAssets
-            .AnyAsync(s=>s.Id == id, cancellationToken);
+            .AnyAsync(s => s.Id == id, cancellationToken);
         return Result<bool>.Success(exists);
     }
 
@@ -135,5 +142,26 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
     {
         _dbContext.Set<AssetAbhaengigkeit>().RemoveRange(dependencies);
         return Result.Success();
+    }
+
+    public async Task<Result> HasEingehendeDependenciesAsync(Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _dbContext.AssetAbhaengigkeiten.AnyAsync(a => a.ZielAssetId == id, cancellationToken);
+        if(!result)
+            return Result.Failure(AssetErrors.HasEingehendeDependencies);
+        
+        return Result.Success();
+    }
+
+    public async Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var asset = await _dbContext.SoftwareAssets.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(s=>s.Id == id, cancellationToken);
+        if (asset == null)
+        {
+            return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
+        }
+        return Result<SoftwareAsset>.Success(asset);
     }
 }

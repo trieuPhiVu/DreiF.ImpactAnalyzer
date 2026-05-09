@@ -54,4 +54,11 @@ public class SoftwareAssetsController : ApiController
         var assetResponse = await _service.UpdateAssetAsync(dto, ct);
         return HandleResult(assetResponse);
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteAssetAsync(Guid id, CancellationToken ct)
+    {
+        var assetResponse = await _service.DeleteAssetAsync(id, ct);
+        return HandleResult(assetResponse);
+    }
 }

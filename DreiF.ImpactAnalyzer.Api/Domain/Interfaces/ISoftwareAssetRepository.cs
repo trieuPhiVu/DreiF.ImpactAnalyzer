@@ -22,4 +22,8 @@ public interface ISoftwareAssetRepository
     // Hàm thêm danh sách các Asset phụ thuộc.
     Result AddDependencies(IEnumerable<AssetAbhaengigkeit> dependencies);
     Result RemoveDependencies(IEnumerable<AssetAbhaengigkeit> dependencies);
+
+    Task<Result> HasEingehendeDependenciesAsync(Guid id,
+        CancellationToken cancellationToken = default);
+    Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id, CancellationToken cancellationToken = default);
 }
