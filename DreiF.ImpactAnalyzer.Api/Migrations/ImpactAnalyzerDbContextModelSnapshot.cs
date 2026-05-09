@@ -33,6 +33,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IstKritisch")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -58,113 +64,127 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.HasData(
                         new
                         {
-                            QuellAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
-                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Đọc/Ghi dữ liệu hồ sơ chính"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
-                            ZielAssetId = new Guid("3bc26b26-542b-495b-a9e3-e1813b43f337"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            ZielAssetId = new Guid("1982a3ea-c0e3-4f9b-be31-d2189f50ee0a"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = false,
                             Nutzungskontext = "Tìm kiếm hồ sơ nhanh qua Elastic"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
-                            ZielAssetId = new Guid("43e54ca7-5f25-4a86-b0de-f7b83387f645"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            ZielAssetId = new Guid("2c57b878-f86a-4565-9109-0fb3c8b9340e"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Validate định dạng Aktenzeichen"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
-                            ZielAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
+                            ZielAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Chuyển tiếp yêu cầu từ Viện kỹ thuật vào Core"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
-                            ZielAssetId = new Guid("41745646-62f6-422b-a679-e3346c6f0458"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
+                            ZielAssetId = new Guid("85788665-a78c-4bd5-830d-7b90f8dd0afe"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Ký số biên bản cấp phép kỹ thuật"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("5255ffb2-e42d-44c0-a185-198ba17010d8"),
-                            ZielAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("b2922852-4d8e-4c9e-8c9f-d1e24888e2f2"),
+                            ZielAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Chuyên viên tra cứu và duyệt hồ sơ"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("5255ffb2-e42d-44c0-a185-198ba17010d8"),
-                            ZielAssetId = new Guid("fec9c6d1-75d2-40e6-a05c-db9bf6bad1cb"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("b2922852-4d8e-4c9e-8c9f-d1e24888e2f2"),
+                            ZielAssetId = new Guid("61c0b4a6-a679-48ef-a79e-22a8787aa73f"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Xác thực SSO của cơ quan"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("50784e25-b331-4f09-8b05-ff2a3933d1cc"),
-                            ZielAssetId = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("bac3285b-8b3d-4469-9ffa-029f4f2cdb85"),
+                            ZielAssetId = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Cán bộ Viện tải hồ sơ kỹ thuật về xem"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("584adde5-79be-4791-b29d-741abfa67aa9"),
-                            ZielAssetId = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("1dbda4c1-082f-44ab-a821-a83c76561280"),
+                            ZielAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Người dân/doanh nghiệp nộp hồ sơ mới"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("61235680-8314-4656-a31b-20429afc44e7"),
-                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("8eb53ceb-0085-498b-8d90-52b7a34a76ea"),
+                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = false,
                             Nutzungskontext = "Lấy file PDF quét chữ và lưu text lại vào DB"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
-                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
+                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Đọc các hồ sơ đã đóng (geschlossen)"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
-                            ZielAssetId = new Guid("ad4b250d-121a-4d61-9c4d-fcc87ca56123"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
+                            ZielAssetId = new Guid("504f700f-428a-4246-8673-c4a10d272bfd"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Lưu hồ sơ vào kho lưu trữ lạnh 10 năm"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
-                            ZielAssetId = new Guid("41745646-62f6-422b-a679-e3346c6f0458"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
+                            ZielAssetId = new Guid("85788665-a78c-4bd5-830d-7b90f8dd0afe"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Đóng dấu thời gian (Time-stamp) trước khi lưu trữ"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("2bc4bcde-9ffa-4296-8113-69ef3191f905"),
-                            ZielAssetId = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            QuellAssetId = new Guid("45aa010e-9097-4623-85ca-fbfcd1f87aee"),
+                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            IsDeleted = false,
                             IstKritisch = false,
                             Nutzungskontext = "Trích xuất nhật ký truy cập hồ sơ mật"
                         });
@@ -189,10 +209,16 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("DokumentationsLink")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<int>("Kritikalitaet")
                         .ValueGeneratedOnAdd()
@@ -250,11 +276,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("fec9c6d1-75d2-40e6-a05c-db9bf6bad1cb"),
+                            Id = new Guid("61c0b4a6-a679-48ef-a79e-22a8787aa73f"),
                             BetroffeneNutzerZahl = 800,
                             Bezeichnung = "Behörden AD Service",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Internal",
                             Status = 1,
@@ -266,11 +293,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("892360d6-5daa-4485-b4a7-ec2ceeff473b"),
+                            Id = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
                             BetroffeneNutzerZahl = 25000,
                             Bezeichnung = "E-Akte Hauptdatenbank",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Core",
                             Status = 1,
@@ -282,11 +310,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("ad4b250d-121a-4d61-9c4d-fcc87ca56123"),
+                            Id = new Guid("504f700f-428a-4246-8673-c4a10d272bfd"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Langzeitarchiv (TR-03125)",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Compliance",
                             Status = 1,
@@ -298,11 +327,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("3bc26b26-542b-495b-a9e3-e1813b43f337"),
+                            Id = new Guid("1982a3ea-c0e3-4f9b-be31-d2189f50ee0a"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "ElasticSearch Index",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 2,
                             Kundensegment = "Internal",
                             Status = 1,
@@ -314,11 +344,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("97be0d0f-521b-4d69-b660-198494ec633d"),
+                            Id = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
                             BetroffeneNutzerZahl = 10000,
                             Bezeichnung = "E-Akte Core REST-API",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Core",
                             Status = 1,
@@ -330,11 +361,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("a7889a25-dc61-401d-a932-14ca34f84a9f"),
+                            Id = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
                             BetroffeneNutzerZahl = 500,
                             Bezeichnung = "Technik-Institut B2B Gateway",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "B2B",
                             Status = 1,
@@ -346,11 +378,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("41745646-62f6-422b-a679-e3346c6f0458"),
+                            Id = new Guid("85788665-a78c-4bd5-830d-7b90f8dd0afe"),
                             BetroffeneNutzerZahl = 8000,
                             Bezeichnung = "Digitale Signatur Service",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Security",
                             Status = 1,
@@ -362,11 +395,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("43e54ca7-5f25-4a86-b0de-f7b83387f645"),
+                            Id = new Guid("2c57b878-f86a-4565-9109-0fb3c8b9340e"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "DreiF.Aktenzeichen.Parser.dll",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 2,
                             Kundensegment = "Dev",
                             Status = 1,
@@ -378,11 +412,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("5255ffb2-e42d-44c0-a185-198ba17010d8"),
+                            Id = new Guid("b2922852-4d8e-4c9e-8c9f-d1e24888e2f2"),
                             BetroffeneNutzerZahl = 800,
                             Bezeichnung = "Sachbearbeiter-Client",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Gov-Staff",
                             Status = 1,
@@ -394,11 +429,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("50784e25-b331-4f09-8b05-ff2a3933d1cc"),
+                            Id = new Guid("bac3285b-8b3d-4469-9ffa-029f4f2cdb85"),
                             BetroffeneNutzerZahl = 500,
                             Bezeichnung = "Instituts-Extranet",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "B2B",
                             Status = 1,
@@ -410,11 +446,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("584adde5-79be-4791-b29d-741abfa67aa9"),
+                            Id = new Guid("1dbda4c1-082f-44ab-a821-a83c76561280"),
                             BetroffeneNutzerZahl = 25000,
                             Bezeichnung = "Bürger-Antragsportal",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 2,
                             Kundensegment = "Public",
                             Status = 1,
@@ -426,11 +463,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("61235680-8314-4656-a31b-20429afc44e7"),
+                            Id = new Guid("8eb53ceb-0085-498b-8d90-52b7a34a76ea"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Dokumenten-OCR-Worker",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 2,
                             Kundensegment = "Internal",
                             Status = 1,
@@ -442,11 +480,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("9b2a88c4-9807-471c-9d21-0be497525caa"),
+                            Id = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Langzeit-Archivierung Job",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 3,
                             Kundensegment = "Compliance",
                             Status = 1,
@@ -458,11 +497,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("4a6170cb-6dc6-4ce6-a843-132af6e7eb87"),
+                            Id = new Guid("5665534b-3c18-4207-9668-0e419230aa69"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Akten-Status Sync Job",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 2,
                             Kundensegment = "Internal",
                             Status = 1,
@@ -474,11 +514,12 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("2bc4bcde-9ffa-4296-8113-69ef3191f905"),
+                            Id = new Guid("45aa010e-9097-4623-85ca-fbfcd1f87aee"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Audit-Log Exporter",
-                            CreatedAt = new DateTime(2026, 5, 6, 14, 45, 51, 700, DateTimeKind.Utc).AddTicks(3590),
+                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
                             DokumentationsLink = "",
+                            IsDeleted = false,
                             Kritikalitaet = 1,
                             Kundensegment = "Audit",
                             Status = 1,
