@@ -8,4 +8,16 @@ public abstract class BaseEntity
     // -- phục vụ cho soft delete -- //
     public DateTime? DeletedAt { get; set;}
     public bool IsDeleted { get; set; }  = false;
+    public void MarkAsDeleted()
+    {
+        IsDeleted = true;
+        DeletedAt = DateTime.UtcNow;
+    }
+
+    // Tiện tay làm luôn hàm khôi phục (nếu sau này cần)
+    public void UndoDeletion()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+    }
 }
