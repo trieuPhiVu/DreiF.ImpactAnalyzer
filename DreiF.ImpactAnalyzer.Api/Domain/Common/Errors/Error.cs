@@ -31,3 +31,10 @@ public static class AssetErrors
     public static readonly Error
         AlreadyDeleted = new("Asset.AlreadyDeleted", "Asset đã bị xóa không thể tiếp tục xóa.");
 }
+
+public static class AssetAbhaengigkeitenErrors
+{
+    public static readonly Error AnalysisDataUnavailable = new Error(
+        "AssetAbhaengigkeitenErrors.FetchFailed",
+        "Không thể tải dữ liệu mạng lưới phụ thuộc để tiến hành phân tích. Vui lòng kiểm tra kết nối Database.");
+}

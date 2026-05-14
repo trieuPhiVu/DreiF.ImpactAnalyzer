@@ -216,6 +216,7 @@ public class SoftwareAssetService : ISoftwareAssetService
         {
             return Result.Failure(AssetErrors.InvalidId);
         }
+
         // -- Tìm thằng Asset cần xóa -- //
         var assetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdWithDeletedAsync(id, cancellationToken);
         if (!assetResult.IsSuccess)
@@ -227,12 +228,15 @@ public class SoftwareAssetService : ISoftwareAssetService
         {
             return Result.Failure(AssetErrors.AlreadyDeleted);
         }
+
         // -- Kiểm tra xem có thằng nào đang phụ thuộc hướng trong không -- //
-        var allowResult = await _unitOfWork.SoftwareAssetRepository.HasEingehendeDependenciesAsync(id, cancellationToken);
+        var allowResult =
+            await _unitOfWork.SoftwareAssetRepository.HasEingehendeDependenciesAsync(id, cancellationToken);
         if (!allowResult.IsSuccess)
         {
             return Result.Failure(AssetErrors.HasEingehendeDependencies);
         }
+
         // -- Thực hiện lệnh xóa -- //
         _unitOfWork.SoftwareAssetRepository.Delete(assetResult.Value);
         // -- Thực thi -- //
@@ -240,8 +244,88 @@ public class SoftwareAssetService : ISoftwareAssetService
         return Result.Success();
     }
 
-    public Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId, AnalysisDirection direction, CancellationToken cancellationToken)
+    public async Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId,
+        AnalysisDirection direction,
+        CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        // 1. Hốt data từ Repo
+        var allDependencies =
+            await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(cancellationToken);
+        if (!allDependencies.IsSuccess)
+        {
+            return Result<ImpactAnalysisReportDto>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
+        }
+
+        // 2. Tạo Lookup (Bản đồ)
+        ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten;
+        if (direction == AnalysisDirection.Downstream)
+        {
+            assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.QuellAssetId);
+        }
+        else
+        {
+            assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.ZielAssetId);
+        }
+
+        // 3. Khởi tạo ReportDto & HashSet
+        var report = new ImpactAnalysisReportDto()
+        {
+            RootAssetId = quellAssetId,
+            AnalysisDirection = direction,
+        };
+        HashSet<Guid> visitedAssets = new HashSet<Guid>();
+        // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
+        int depth = 1;
+        DfsEngine(quellAssetId, depth, visitedAssets, report, assetAbhaengigkeiten);
+        // 5. Trả về Result.Success(report)
+        return Result<ImpactAnalysisReportDto>.Success(report);
+    }
+
+    private void DfsEngine(Guid currentId, int depth, HashSet<Guid> visited, ImpactAnalysisReportDto report,
+        ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten)
+    {
+        // -- Đụng vòng lặp thì quay xe -- //
+        if (visited.Contains(currentId))
+        {
+            report.HasCircularDependency = true;
+            return;
+        }
+
+        // -- Ghi danh vô sổ -- //
+        visited.Add(currentId);
+        // -- Tìm những thằng nó đang gọi tới -- //
+        // -- Lấy ra các canh mà thằng QuellId là currentId, currentId đi gọi -- //
+        var ausgehendeEdges = assetAbhaengigkeiten[currentId];
+        // -- duyệt qua từng mục tiêu va tiếp tục đi sâu xuống -- // 
+        foreach (var edge in ausgehendeEdges)
+        {
+            // -- Vì CurrentId là Quell, nên mục tiêu bị gọi chính là ZielAsset -- //
+            var zielNode = edge.ZielAsset;
+            // -- Nếu mục tiêu chưa có trong danh sách report thì mới thêm vào -- //
+            if (report.Nodes.All(n => n.AssetId != zielNode.Id))
+            {
+                report.Nodes.Add(new ImpactedNodeDto()
+                {
+                    AssetId = zielNode.Id,
+                    AssetName = zielNode.Bezeichnung,
+                    DepthLevvel = depth,
+                    Type = zielNode.Typ,
+                    Verantwortlicher = zielNode.Verantwortlicher,
+                    VerantwortlicherEmail = zielNode.VerantwortlicherEmail
+                });
+
+                // -- thêm mũi tên vào lt Edges để vẽ Mermaid.js -- //
+                report.Edges.Add(new DependencyEdgeDto()
+                {
+                    QuellAssetId = edge.QuellAssetId,
+                    QuellAssetName = edge.QuellAsset.Bezeichnung,
+                    ZielAssetId = zielNode.Id,
+                    ZielAssetName = zielNode.Bezeichnung,
+                });
+            }
+
+            // -- Bước chân đệ quy: Đi sâu vô thằng vừa gọi -- //
+            DfsEngine(zielNode.Id, depth + 1, visited, report, assetAbhaengigkeiten);
+        }
     }
 }

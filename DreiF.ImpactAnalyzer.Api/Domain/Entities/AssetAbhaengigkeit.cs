@@ -26,4 +26,16 @@ public class AssetAbhaengigkeit : BaseEntity
         Nutzungskontext = nutzungskontext;
         IstKritisch = istKritisch;
     }
+    
+    // -- Phục vụ cho unit test -- //
+    public AssetAbhaengigkeit(Guid quellAssetId, SoftwareAsset quellAsset, Guid zielAssetId, SoftwareAsset zielAsset,
+        string nutzungskontext, bool istKritisch)
+    {
+        QuellAssetId = quellAssetId;
+        QuellAsset = quellAsset;
+        ZielAssetId = zielAssetId;
+        ZielAsset = zielAsset;
+        Nutzungskontext = nutzungskontext;
+        IstKritisch = istKritisch;
+    }
 }
