@@ -19,4 +19,6 @@ public class ImpactAnalysisReportDto
     public List<ImpactedNodeDto> Nodes { get; set; } = new List<ImpactedNodeDto>();
     // -- Dữ liệu chi tiết cho mermaid.js -- //
     public List<DependencyEdgeDto>  Edges { get; set; } = new List<DependencyEdgeDto>();
+    public int TotalAffectedUsers => Nodes.Sum(n => n.BetroffeneNutzerZahl);
+    public bool HasCriticalImpact => Nodes.Any(n => n.Kritikalitaet == nameof(AssetKritikalitaet.Kritisch));
 }

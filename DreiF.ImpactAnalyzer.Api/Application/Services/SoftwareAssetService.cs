@@ -275,57 +275,77 @@ public class SoftwareAssetService : ISoftwareAssetService
         };
         HashSet<Guid> visitedAssets = new HashSet<Guid>();
         // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
-        int depth = 1;
-        DfsEngine(quellAssetId, depth, visitedAssets, report, assetAbhaengigkeiten);
+        DfsIterativeEngine(quellAssetId, visitedAssets, report, assetAbhaengigkeiten, direction);
         // 5. Trả về Result.Success(report)
         return Result<ImpactAnalysisReportDto>.Success(report);
     }
 
-    private void DfsEngine(Guid currentId, int depth, HashSet<Guid> visited, ImpactAnalysisReportDto report,
-        ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten)
+    private void DfsIterativeEngine(Guid quellId, HashSet<Guid> visited, ImpactAnalysisReportDto report,
+        ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten, AnalysisDirection direction)
     {
-        // -- Đụng vòng lặp thì quay xe -- //
-        if (visited.Contains(currentId))
+        // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại]
+        var stack = new Stack<(Guid NodeId, int Depth)>();
+        var addedNodes = new HashSet<Guid>();
+        var addedEdges = new HashSet<(Guid Quell, Guid Ziel)>();
+        // -- Bỏ thằng Root vô Stack với Depth = 1 -- //
+        stack.Push((quellId, 1));
+        while (stack.Count > 0)
         {
-            report.HasCircularDependency = true;
-            return;
-        }
-
-        // -- Ghi danh vô sổ -- //
-        visited.Add(currentId);
-        // -- Tìm những thằng nó đang gọi tới -- //
-        // -- Lấy ra các canh mà thằng QuellId là currentId, currentId đi gọi -- //
-        var ausgehendeEdges = assetAbhaengigkeiten[currentId];
-        // -- duyệt qua từng mục tiêu va tiếp tục đi sâu xuống -- // 
-        foreach (var edge in ausgehendeEdges)
-        {
-            // -- Vì CurrentId là Quell, nên mục tiêu bị gọi chính là ZielAsset -- //
-            var zielNode = edge.ZielAsset;
-            // -- Nếu mục tiêu chưa có trong danh sách report thì mới thêm vào -- //
-            if (report.Nodes.All(n => n.AssetId != zielNode.Id))
+            // -- lấy thằng trên cùng ra xử lý -- //
+            var current = stack.Pop();
+            var currentId = current.NodeId;
+            var currentDepth = current.Depth;
+            
+            // -- Chặn vòng lặp -- //
+            if (visited.Contains(currentId))
             {
-                report.Nodes.Add(new ImpactedNodeDto()
-                {
-                    AssetId = zielNode.Id,
-                    AssetName = zielNode.Bezeichnung,
-                    DepthLevvel = depth,
-                    Type = zielNode.Typ,
-                    Verantwortlicher = zielNode.Verantwortlicher,
-                    VerantwortlicherEmail = zielNode.VerantwortlicherEmail
-                });
-
-                // -- thêm mũi tên vào lt Edges để vẽ Mermaid.js -- //
-                report.Edges.Add(new DependencyEdgeDto()
-                {
-                    QuellAssetId = edge.QuellAssetId,
-                    QuellAssetName = edge.QuellAsset.Bezeichnung,
-                    ZielAssetId = zielNode.Id,
-                    ZielAssetName = zielNode.Bezeichnung,
-                });
+                report.HasCircularDependency = true;
+                continue;
             }
+            
+            // -- đánh dấu đã đi qua -- //
+            visited.Add(currentId);
+            // -- tìm các mục tiêu mà quell gọi tới -- //
+            var zielEdges = assetAbhaengigkeiten[currentId];
 
-            // -- Bước chân đệ quy: Đi sâu vô thằng vừa gọi -- //
-            DfsEngine(zielNode.Id, depth + 1, visited, report, assetAbhaengigkeiten);
+            foreach (var edge in zielEdges)
+            {
+                var zielNode = direction == AnalysisDirection.Downstream ? edge.ZielAsset : edge.QuellAsset;
+                if (!addedNodes.Contains(zielNode.Id))
+                {
+                    report.Nodes.Add(new ImpactedNodeDto()
+                    {
+                        AssetId = zielNode.Id,
+                        AssetName = zielNode.Bezeichnung,
+                        BetroffeneNutzerZahl = zielNode.BetroffeneNutzerZahl,
+                        DepthLevvel = currentDepth,
+                        Kritikalitaet = zielNode.Kritikalitaet.ToString(),
+                        Kundensegment = zielNode.Kundensegment,
+                        Status = zielNode.Status.ToString(),
+                        SystemGruppe = zielNode.SystemGruppe,
+                        Type = zielNode.Typ.ToString(),
+                        Verantwortlicher = zielNode.Verantwortlicher,
+                        VerantwortlicherEmail = zielNode.VerantwortlicherEmail,
+                    });
+                    
+                    addedNodes.Add(zielNode.Id);
+                }
+                
+                // -- Dùng để check không add trùng 1 mũi tên 2 lần -- //
+                var edgeKey = (edge.QuellAssetId, edge.ZielAssetId);
+                if (!addedEdges.Contains(edgeKey))
+                {
+                    report.Edges.Add(new DependencyEdgeDto()
+                    {
+                        QuellAssetId = edge.QuellAssetId,
+                        QuellAssetName = edge.QuellAsset.Bezeichnung,
+                        ZielAssetId = edge.ZielAssetId,
+                        ZielAssetName = edge.ZielAsset.Bezeichnung,
+                    });
+                    addedEdges.Add(edgeKey);
+                }
+                stack.Push((zielNode.Id, currentDepth + 1));
+            }
         }
     }
 }
