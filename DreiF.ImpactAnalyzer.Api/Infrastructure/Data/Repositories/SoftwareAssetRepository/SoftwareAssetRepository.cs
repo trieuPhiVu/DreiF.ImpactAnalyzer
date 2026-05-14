@@ -164,4 +164,15 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         }
         return Result<SoftwareAsset>.Success(asset);
     }
+
+    public async Task<Result<List<AssetAbhaengigkeit>>> GetAllDependencyGraphDataAsync(CancellationToken cancellationToken = default)
+    {
+        // -- Lấy toàn bộ dữ liệu lên RAM tránh Bug N+1 query -- //
+        var dependencies = await _dbContext.AssetAbhaengigkeiten
+            .Include(a=>a.QuellAsset)
+            .Include(a=>a.ZielAsset)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+        return Result<List<AssetAbhaengigkeit>>.Success(dependencies);
+    }
 }

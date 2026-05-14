@@ -9,7 +9,7 @@ public interface ISoftwareAssetRepository
     // Lấy thông tin cơ bản dùng cho CRUD
     Task<Result<SoftwareAsset>> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<Result<SoftwareAsset>> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default);
-    // Lấy Asset kèm theo toàn bộ Depencencies của nó (dùng cho DFS)
+    // Lấy Asset kèm theo toàn bộ Depencencies của nó (dùng cho Update thông tin Asset kèm theo thiết lập phụ thuộc mới)
     Task<Result<SoftwareAsset>> GetByIdWithDependenciesAsync(Guid id, CancellationToken cancellationToken = default);
     // Lấy tất cả để làm danh sách
     Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(AssetFilterCriteria criteria, CancellationToken cancellationToken = default);
@@ -26,4 +26,5 @@ public interface ISoftwareAssetRepository
     Task<Result> HasEingehendeDependenciesAsync(Guid id,
         CancellationToken cancellationToken = default);
     Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<Result<List<AssetAbhaengigkeit>>> GetAllDependencyGraphDataAsync(CancellationToken cancellationToken = default);
 }

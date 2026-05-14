@@ -1,5 +1,7 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
+using DreiF.ImpactAnalyzer.Api.Domain.Enums;
 
 namespace DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 
@@ -13,4 +15,6 @@ public interface ISoftwareAssetService
     Task<Result<Guid>> CreateAssetAsync(CreateSoftwareAssetRequest request, CancellationToken cancellationToken);
     Task<Result> UpdateAssetAsync(UpdateSoftwareAssetRequest request, CancellationToken cancellationToken);
     Task<Result> DeleteAssetAsync(Guid id, CancellationToken cancellationToken);
+    // -- Engine xử lý đệ quy để tìm phụ thuộc giữa các thành phần -- //
+    Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId, AnalysisDirection direction ,CancellationToken cancellationToken);
 }

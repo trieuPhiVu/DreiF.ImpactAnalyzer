@@ -1,3 +1,4 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Domain.Common;
@@ -237,5 +238,10 @@ public class SoftwareAssetService : ISoftwareAssetService
         // -- Thực thi -- //
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
+    }
+
+    public Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId, AnalysisDirection direction, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
     }
 }
