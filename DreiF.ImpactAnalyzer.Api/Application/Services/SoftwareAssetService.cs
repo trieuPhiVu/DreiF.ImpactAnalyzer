@@ -273,38 +273,57 @@ public class SoftwareAssetService : ISoftwareAssetService
             RootAssetId = quellAssetId,
             AnalysisDirection = direction,
         };
-        HashSet<Guid> visitedAssets = new HashSet<Guid>();
         // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
-        DfsIterativeEngine(quellAssetId, visitedAssets, report, assetAbhaengigkeiten, direction);
+        DfsIterativeEngine(quellAssetId, report, assetAbhaengigkeiten, direction);
         // 5. Trả về Result.Success(report)
         return Result<ImpactAnalysisReportDto>.Success(report);
     }
 
-    private void DfsIterativeEngine(Guid quellId, HashSet<Guid> visited, ImpactAnalysisReportDto report,
+    private void DfsIterativeEngine(Guid quellId, ImpactAnalysisReportDto report,
         ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten, AnalysisDirection direction)
     {
         // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại]
-        var stack = new Stack<(Guid NodeId, int Depth)>();
+        var stack = new Stack<(Guid NodeId, int Depth, bool IsFinishing)>();
         var addedNodes = new HashSet<Guid>();
         var addedEdges = new HashSet<(Guid Quell, Guid Ziel)>();
+        
+        // -- Hai cái túi quan trọng cho circular và diamond -- //
+        var inProzess= new HashSet<Guid>();
+        var inFinished = new HashSet<Guid>();
+        // -- Đánh dấu thằng gốc đã biết r -- //
+        addedNodes.Add(quellId);
         // -- Bỏ thằng Root vô Stack với Depth = 1 -- //
-        stack.Push((quellId, 1));
+        stack.Push((quellId, 1, false));
         while (stack.Count > 0)
         {
             // -- lấy thằng trên cùng ra xử lý -- //
             var current = stack.Pop();
             var currentId = current.NodeId;
             var currentDepth = current.Depth;
-            
-            // -- Chặn vòng lặp -- //
-            if (visited.Contains(currentId))
+            var isFinishing = current.IsFinishing;
+            if (isFinishing)
+            {
+                inProzess.Remove(currentId); // Đã đi hết các nhánh con, gỡ ra khỏi diện nghi vấn
+                inFinished.Add(currentId);   // Đánh dấu xong xuôi
+                continue;
+            }
+            // --- ĐÂY LÀ CHỖ BẮT VÒNG LẶP XỊN --- //
+            if (inProzess.Contains(currentId))
             {
                 report.HasCircularDependency = true;
                 continue;
             }
+
+            // Nếu gặp lại một thằng màu đen (đã xong ở nhánh khác) -> Đây là Diamond, bỏ qua
+            if (inFinished.Contains(currentId))
+            {
+                continue;
+            }
             
             // -- đánh dấu đã đi qua -- //
-            visited.Add(currentId);
+            inProzess.Add(currentId);
+            // Đẩy lại chính nó vào stack nhưng kèm flag "isFinishing = true" để xử lý sau khi xong các con
+            stack.Push((currentId, currentDepth, true));
             // -- tìm các mục tiêu mà quell gọi tới -- //
             var zielEdges = assetAbhaengigkeiten[currentId];
 
@@ -344,7 +363,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                     });
                     addedEdges.Add(edgeKey);
                 }
-                stack.Push((zielNode.Id, currentDepth + 1));
+                stack.Push((zielNode.Id, currentDepth + 1, false));
             }
         }
     }
