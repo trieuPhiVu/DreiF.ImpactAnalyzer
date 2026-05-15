@@ -266,6 +266,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             return Result<ImpactAnalysisReportDto>.Failure(AssetErrors.NotFound);
         }
 
+        var rootAsset = assetResult.Value;
         // 1. Hốt data từ Repo
         var allDependencies =
             await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(cancellationToken);
@@ -291,6 +292,22 @@ public class SoftwareAssetService : ISoftwareAssetService
             RootAssetId = quellAssetId,
             AnalysisDirection = direction,
         };
+        // -- Thêm thằng tâm chấn trước khi gọi đệ quy -- //
+        // -- Vì đệ quy chỉ chứa những thằng con -- //
+        report.Nodes.Add(new ImpactedNodeDto()
+        {
+            AssetId = rootAsset.Id,
+            AssetName = rootAsset.Bezeichnung,
+            Type = rootAsset.Typ.ToString(),
+            SystemGruppe = rootAsset.SystemGruppe,
+            Status = rootAsset.Status.ToString(),
+            Kritikalitaet = rootAsset.Kritikalitaet.ToString(),
+            BetroffeneNutzerZahl = rootAsset.BetroffeneNutzerZahl,
+            Kundensegment = rootAsset.Kundensegment,
+            Verantwortlicher = rootAsset.Verantwortlicher,
+            VerantwortlicherEmail = rootAsset.VerantwortlicherEmail,
+            DepthLevel = 0 // Tâm chấn thì nằm ở Level 0
+        });
         // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
         DfsIterativeEngine(quellAssetId, report, assetAbhaengigkeiten, direction);
 

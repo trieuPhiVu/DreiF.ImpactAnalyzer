@@ -26,8 +26,8 @@ public static class MermaidGenerator
         string rootIdStr = report.RootAssetId.ToString("N"); // Khử dấu '-'
 
         sb.AppendLine("\n    %% --- Tâm chấn của sự thay đổi / lỗi ---");
-        sb.AppendLine("    subgraph SG_Root [Ausgangspunkt / Tâm chấn]");
-        sb.AppendLine($"        {rootIdStr}([{rootName}]):::rootNode");
+        sb.AppendLine("    subgraph SG_Root [\"Ausgangspunkt / Tâm chấn\"]"); // Thêm cặp vĩ tuyến \" \" ở đây
+        sb.AppendLine($"        asset_{rootIdStr}([\"{rootName}\"]):::rootNode"); // Thêm asset_ và \" \" bọc tên
         sb.AppendLine("    end\n");
 
         // -- 3. LOGIC GOM NHÓM ĐỘNG DỰA TRÊN STRATEGY --
@@ -66,7 +66,7 @@ public static class MermaidGenerator
             string groupLabel = group.Key;
             string subgraphId = $"SG_Group_{groupIndex++}";
 
-            sb.AppendLine($"    subgraph {subgraphId} [{groupLabel}]");
+            sb.AppendLine($"    subgraph {subgraphId} [\"{groupLabel}\"]");
 
             foreach (var node in group)
             {
@@ -102,7 +102,8 @@ public static class MermaidGenerator
                 }
 
                 // Lắp ráp node: ID + Shape + Tên
-                string nodeDefinition = $"        {nodeId}{openShape}{node.AssetName}{closeShape}";
+                // Thêm asset_ vào trước nodeId để né phốt bắt đầu bằng số
+                string nodeDefinition = $"        asset_{nodeId}{openShape}\"{node.AssetName}\"{closeShape}"; // Bọc \" \" quanh tên node
 
                 // Gắn màu sắc (Class)
                 if (node.Kritikalitaet == "Kritisch")
@@ -128,8 +129,9 @@ public static class MermaidGenerator
 
         foreach (var edge in distinctEdges)
         {
-            string quellId = edge.QuellAssetId.ToString("N");
-            string zielId = edge.ZielAssetId.ToString("N");
+            // Đồng bộ thêm asset_ vô cả đầu lẫn đít của mũi tên
+            string quellId = "asset_" + edge.QuellAssetId.ToString("N");
+            string zielId = "asset_" + edge.ZielAssetId.ToString("N");
 
             // Đường in đậm nếu IstKritisch = true, ngược lại đường nét đứt mỏng
             string arrow = edge.IstKritisch ? "==>" : "-.->";
