@@ -27,4 +27,6 @@ public interface ISoftwareAssetRepository
     Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id, CancellationToken cancellationToken = default);
     Task<Result<List<AssetAbhaengigkeit>>> GetAllDependencyGraphDataAsync(CancellationToken cancellationToken = default);
     Result AddDependency(AssetAbhaengigkeit dependency);
+    Result RemoveDependency(AssetAbhaengigkeit dependency);
+    Task<Result<AssetAbhaengigkeit>> GetDependencyAsync(Guid quellId, Guid zielId, CancellationToken cancellationToken = default);
 }

@@ -365,6 +365,19 @@ public class SoftwareAssetService : ISoftwareAssetService
         return Result<DependencyEdgeDto>.Success(createdEdgeDto);
     }
 
+    public async Task<Result> DeleteDependencyAsync(Guid quellId, Guid zielId, CancellationToken ct)
+    {
+        var dependencyResult = await _unitOfWork.SoftwareAssetRepository.GetDependencyAsync(quellId, zielId, ct);
+        if (!dependencyResult.IsSuccess)
+        {
+            return Result.Failure(dependencyResult.ErrorInfo);
+        }
+        var dependency = dependencyResult.Value;
+        _unitOfWork.SoftwareAssetRepository.RemoveDependency(dependency);
+        await _unitOfWork.SaveChangesAsync(ct);
+        return Result.Success();
+    }
+
     private void DfsIterativeEngine(Guid quellId, ImpactAnalysisReportDto report,
         ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten, AnalysisDirection direction)
     {

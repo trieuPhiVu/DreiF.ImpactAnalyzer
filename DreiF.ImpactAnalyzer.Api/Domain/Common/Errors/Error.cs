@@ -27,6 +27,7 @@ public static class AssetErrors
 
 public static class AssetAbhaengigkeitenErrors
 {
+    public static readonly Error NotFound = new("Dependency.NotFound", "Liên kết phụ thuộc giữa hai Asset này không tồn tại.");
     // 503 Service Unavailable hoặc 500
     public static readonly Error AnalysisDataUnavailable = new("Dependency.AnalysisDataUnavailable", "Không thể tải dữ liệu mạng lưới phụ thuộc. Vui lòng kiểm tra kết nối Database.");
     

@@ -59,6 +59,7 @@ public abstract class ApiController : ControllerBase
         return error switch
         {
             _ when error == AssetErrors.NotFound => NotFound(response),
+            _ when error == AssetAbhaengigkeitenErrors.NotFound => NotFound(response),
             _ when error == AssetAbhaengigkeitenErrors.CircularDependency => Conflict(response),
             _ when error == AssetErrors.HasEingehendeDependencies => Conflict(response),
             _ when error == AssetErrors.AlreadyDeleted => Conflict(response),

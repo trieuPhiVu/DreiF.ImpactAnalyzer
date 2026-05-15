@@ -49,7 +49,8 @@ public class SoftwareAssetsController : ApiController
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> UpdateAssetAsync(Guid id,[FromBody] UpdateSoftwareAssetRequest dto, CancellationToken ct)
+    public async Task<IActionResult> UpdateAssetAsync(Guid id, [FromBody] UpdateSoftwareAssetRequest dto,
+        CancellationToken ct)
     {
         if (id != dto.Id) return BadRequest(ApiResponse.Failure(AssetErrors.InvalidId));
         var assetResponse = await _service.UpdateAssetAsync(dto, ct);
@@ -68,7 +69,17 @@ public class SoftwareAssetsController : ApiController
         CancellationToken ct)
     {
         var edgeResult = await _service.CreateDependencyAsync(dto, ct);
-        
+
         return HandleCreatedResult(edgeResult);
+    }
+
+    [HttpDelete("/api/v1/dependencies")]
+    public async Task<IActionResult> DeleteDependenciesAsync(
+        [FromQuery] Guid quellId,
+        [FromQuery] Guid zielId,
+        CancellationToken ct)
+    {
+        var deleteResult = await _service.DeleteDependencyAsync(quellId, zielId, ct);
+        return HandleResult(deleteResult);
     }
 }

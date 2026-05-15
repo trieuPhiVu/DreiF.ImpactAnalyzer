@@ -20,4 +20,5 @@ public interface ISoftwareAssetService
     // -- Engine xử lý đệ quy để tìm phụ thuộc giữa các thành phần -- //
     Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId, AnalysisDirection direction, GraphViewStrategy strategy ,CancellationToken cancellationToken);
     Task<Result<DependencyEdgeDto>> CreateDependencyAsync(CreateDependencyRequest dto, CancellationToken ct);
+    Task<Result> DeleteDependencyAsync(Guid quellId, Guid zielId, CancellationToken ct);
 }

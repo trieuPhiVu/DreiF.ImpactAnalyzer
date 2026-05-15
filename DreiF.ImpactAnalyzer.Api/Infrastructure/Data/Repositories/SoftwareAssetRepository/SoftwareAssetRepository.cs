@@ -142,29 +142,32 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         CancellationToken cancellationToken = default)
     {
         var result = await _dbContext.AssetAbhaengigkeiten.AnyAsync(a => a.ZielAssetId == id, cancellationToken);
-        if(!result)
+        if (!result)
             return Result.Failure(AssetErrors.HasEingehendeDependencies);
-        
+
         return Result.Success();
     }
 
-    public async Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id,
+        CancellationToken cancellationToken = default)
     {
         var asset = await _dbContext.SoftwareAssets.IgnoreQueryFilters()
-            .FirstOrDefaultAsync(s=>s.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
         if (asset == null)
         {
             return Result<SoftwareAsset>.Failure(AssetErrors.NotFound);
         }
+
         return Result<SoftwareAsset>.Success(asset);
     }
 
-    public async Task<Result<List<AssetAbhaengigkeit>>> GetAllDependencyGraphDataAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<List<AssetAbhaengigkeit>>> GetAllDependencyGraphDataAsync(
+        CancellationToken cancellationToken = default)
     {
         // -- Lấy toàn bộ dữ liệu lên RAM tránh Bug N+1 query -- //
         var dependencies = await _dbContext.AssetAbhaengigkeiten
-            .Include(a=>a.QuellAsset)
-            .Include(a=>a.ZielAsset)
+            .Include(a => a.QuellAsset)
+            .Include(a => a.ZielAsset)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
         return Result<List<AssetAbhaengigkeit>>.Success(dependencies);
@@ -174,5 +177,24 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
     {
         _dbContext.AssetAbhaengigkeiten.Add(dependency);
         return Result.Success();
+    }
+
+    public Result RemoveDependency(AssetAbhaengigkeit dependency)
+    {
+        _dbContext.AssetAbhaengigkeiten.Remove(dependency);
+        return Result.Success();
+    }
+
+    public async Task<Result<AssetAbhaengigkeit>> GetDependencyAsync(Guid quellId, Guid zielId,
+        CancellationToken cancellationToken = default)
+    {
+        var dependency =
+            await _dbContext.AssetAbhaengigkeiten.Where(a => a.QuellAssetId == quellId && a.ZielAssetId == zielId)
+                .FirstOrDefaultAsync(cancellationToken);
+        if (dependency == null)
+        {
+            return Result<AssetAbhaengigkeit>.Failure(AssetAbhaengigkeitenErrors.NotFound);
+        }
+        return Result<AssetAbhaengigkeit>.Success(dependency);
     }
 }
