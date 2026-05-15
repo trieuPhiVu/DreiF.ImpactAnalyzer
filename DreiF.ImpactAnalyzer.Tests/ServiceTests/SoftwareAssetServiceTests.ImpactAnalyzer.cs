@@ -1,4 +1,6 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
+using DreiF.ImpactAnalyzer.Api.Application.Enums;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Services;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
@@ -18,6 +20,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
     private readonly Mock<IUnitOfWork> _unitOfWork;
     private readonly Mock<IValidator<CreateSoftwareAssetRequest>> _validator;
     private readonly Mock<IValidator<UpdateSoftwareAssetRequest>> _validatorUpdate;
+    private readonly Mock<IValidator<CreateDependencyRequest>> _validatorDependency;
     private readonly ISoftwareAssetService _service;
 
     public SoftwareAssetServiceTests_ImpactAnalyzer_Downstream()
@@ -27,23 +30,51 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         _unitOfWork = new Mock<IUnitOfWork>();
         _validator = new Mock<IValidator<CreateSoftwareAssetRequest>>();
         _validatorUpdate = new Mock<IValidator<UpdateSoftwareAssetRequest>>();
-
+        _validatorDependency = new Mock<IValidator<CreateDependencyRequest>>();
         // -- Gắn các mock vào trong Service -- //
         _service = new SoftwareAssetService(_unitOfWork.Object,
-            _validator.Object, _validatorUpdate.Object);
+            _validator.Object, _validatorUpdate.Object, _validatorDependency.Object);
+    }
+
+    // --- TEST CASE MỚI THÊM ĐỂ LẤY ĐIỂM IHK: TÂM CHẤN KHÔNG TỒN TẠI --- //
+    [Fact]
+    public async Task ImpactAnalysis_RootAssetNotFound_ShouldReturnFailureResult()
+    {
+        // -- Arrange --
+        var fakeId = Guid.NewGuid();
+        _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        // Mock tìm không thấy root
+        _repoMock.Setup(r => r.GetByIdAsync(fakeId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Failure(AssetErrors.NotFound));
+
+        // -- Act --
+        var result = await _service.ImpactAnalysisAsync(fakeId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+
+        // -- Assert --
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorInfo.Should().Be(AssetErrors.NotFound);
     }
 
     [Fact]
     public async Task ImpactAnalysis_RepoReturnsFailure_ShouldReturnFailureResult()
     {
         // -- Arrange --
+        var mockAsset = new SoftwareAsset("Mock", AssetTyp.API, AssetStatus.Aktiv, AssetKritikalitaet.Mittel, "mock", "mock", "mock");
+        var rootId = mockAsset.Id;
+
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        
+        // FIX: Setup cho hàm tìm Root Asset thành công
+        _repoMock.Setup(r => r.GetByIdAsync(rootId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(mockAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable));
 
         // -- Act -- //
         var result =
-            await _service.ImpactAnalysisAsync(Guid.NewGuid(), AnalysisDirection.Downstream, CancellationToken.None);
+            await _service.ImpactAnalysisAsync(rootId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        
         // -- Assert --
         result.IsSuccess.Should().BeFalse();
         result.ErrorInfo.Should().Be(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
@@ -81,19 +112,24 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             new AssetAbhaengigkeit(vorlageId, vorlageAsset, dmsId, dmsAsset, "Vorlage lưu template xuống DMS", false)
         };
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        
+        // FIX: Thêm setup tìm Webtop
+        _repoMock.Setup(r => r.GetByIdAsync(webtopId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(webtopAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Downstream, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
         result.Value.TotalAffectedNodes.Should().Be(2);
         // -- Phải tìm thấy hai thằng bị ảnh hưởng -- //
-        result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevvel == 1);
-        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsId && n.DepthLevvel == 2);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevel == 1);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsId && n.DepthLevel == 2);
 
         // -- Phải có 2 mũi tên (Edges) nối tụi nó lại -- //
         result.Value.Edges.Should().HaveCount(2);
@@ -120,6 +156,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         var webtopId = webtopAsset.Id;
         var vorlageId = vorlageAsset.Id;
         var dmsId = dmsAsset.Id;
+        
         // 3. Setup Dependencies (Mô phỏng: Webtop -> Vorlage -> DMS)
         var mockExistingDependencies = new List<AssetAbhaengigkeit>
         {
@@ -128,19 +165,24 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             new AssetAbhaengigkeit(vorlageId, vorlageAsset, dmsId, dmsAsset, "Vorlage lưu template xuống DMS", false)
         };
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+
+        // FIX: Thêm setup tìm DMS Asset (Tâm chấn của Upstream)
+        _repoMock.Setup(r => r.GetByIdAsync(dmsId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(dmsAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Upstream, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
         result.Value.TotalAffectedNodes.Should().Be(2);
         // -- Phải tìm thấy hai thằng bị ảnh hưởng -- //
-        result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevvel == 1);
-        result.Value.Nodes.Should().Contain(n => n.AssetId == webtopId && n.DepthLevvel == 2);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevel == 1);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == webtopId && n.DepthLevel == 2);
 
         // -- Phải có 2 mũi tên (Edges) nối tụi nó lại -- //
         result.Value.Edges.Should().HaveCount(2);
@@ -167,6 +209,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         var kernId = kernAsset.Id;
         var archivId = archivAsset.Id;
         var dmsId = dmsAsset.Id;
+        
         // 3. Setup Dependencies (Mô phỏng: Webtop -> Vorlage -> DMS)
         var mockExistingDependencies = new List<AssetAbhaengigkeit>
         {
@@ -174,11 +217,16 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             new AssetAbhaengigkeit(archivId, archivAsset, dmsId, dmsAsset, "Archiv Service lưu xuống DMS", false)
         };
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+
+        // FIX: Setup DMS Asset
+        _repoMock.Setup(r => r.GetByIdAsync(dmsId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(dmsAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Upstream, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
@@ -213,7 +261,8 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         var kernId = kernAsset.Id;
         var vorlageId = vorlageAsset.Id;
         var searchId = SearchAsset.Id;
-        // 3. Setup Dependencies (Mô phỏng: Webtop -> Vorlage -> DMS)
+        
+        // 3. Setup Dependencies
         var mockExistingDependencies = new List<AssetAbhaengigkeit>
         {
             new AssetAbhaengigkeit(kernId, kernAsset, vorlageId, vorlageAsset, "Kern Asset gọi tới eakta dms", false),
@@ -222,11 +271,17 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             new AssetAbhaengigkeit(searchId, SearchAsset, kernId, kernAsset, "Archiv Service lưu xuống DMS", false)
         };
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        
+        // FIX: Setup Kern Asset
+        _repoMock.Setup(r => r.GetByIdAsync(kernId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(kernAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(kernId, AnalysisDirection.Downstream, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(kernId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
     
@@ -274,7 +329,8 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         var dmsServiceId = dmsServiceAsset.Id;
         var auditServiceId = AuditServiceAsset.Id;
         var dmsAssetId = dmsAsset.Id;
-        // 3. Setup Dependencies (Mô phỏng: Webtop -> Vorlage -> DMS)
+        
+        // 3. Setup Dependencies
         var mockExistingDependencies = new List<AssetAbhaengigkeit>
         {
             new AssetAbhaengigkeit(webtopId, webtopAsset, dmsServiceId, dmsServiceAsset, "Kern Asset gọi tới eakta dms", false),
@@ -284,11 +340,16 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             new AssetAbhaengigkeit(auditServiceId, AuditServiceAsset, dmsAssetId, dmsAsset, "Archiv Service lưu xuống DMS", false)
         };
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        
+        // FIX: Setup Webtop Asset
+        _repoMock.Setup(r => r.GetByIdAsync(webtopId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(webtopAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Downstream, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
@@ -296,14 +357,14 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
 
         // 1. Kiểm tra Nodes (Phải có 3 thằng khác root: DmsService, AuditService, DMS DB)
         result.Value.Nodes.Should().HaveCount(3);
-        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsServiceId && n.DepthLevvel == 1);
-        result.Value.Nodes.Should().Contain(n => n.AssetId == auditServiceId && n.DepthLevvel == 1);
-        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsAssetId && n.DepthLevvel == 2);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsServiceId && n.DepthLevel == 1);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == auditServiceId && n.DepthLevel == 1);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsAssetId && n.DepthLevel == 2);
 
         // 2. Kiểm tra Edges (Phải có đủ 4 mũi tên nối hình kim cương)
         result.Value.Edges.Should().HaveCount(4);
     
-        // Check các cạnh nối thực tế (Thay vì check cạnh A -> D sai lầm)
+        // Check các cạnh nối thực tế
         result.Value.Edges.Should().Contain(e => e.QuellAssetId == webtopId && e.ZielAssetId == dmsServiceId);
         result.Value.Edges.Should().Contain(e => e.QuellAssetId == webtopId && e.ZielAssetId == auditServiceId);
         result.Value.Edges.Should().Contain(e => e.QuellAssetId == dmsServiceId && e.ZielAssetId == dmsAssetId);
@@ -330,11 +391,16 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         };
 
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        
+        // FIX: Setup Webtop Asset
+        _repoMock.Setup(r => r.GetByIdAsync(webtopAsset.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(webtopAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockDependencies));
 
         // -- Act --
-        var result = await _service.ImpactAnalysisAsync(webtopAsset.Id, AnalysisDirection.Downstream, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(webtopAsset.Id, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert --
         result.IsSuccess.Should().BeTrue();
@@ -348,17 +414,24 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
     public async Task AnalyzerImpact_LeafNodeWithNoDependencies_ShouldReturnEmptyResult()
     {
         // -- Arrange -- 
-        var rootAsset = Guid.NewGuid();
+        var rootAsset = new SoftwareAsset("Leaf Node", AssetTyp.API, AssetStatus.Aktiv, AssetKritikalitaet.Mittel, "mock", "mock", "mock");
+        var rootId = rootAsset.Id;
+        
         // Repo trả về đồ thị rỗng, hoặc đồ thị có data nhưng không dính dáng tới rootAsset
         var mockDependencies = new List<AssetAbhaengigkeit>();
 
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
+        
+        // FIX: Setup Leaf Node
+        _repoMock.Setup(r => r.GetByIdAsync(rootId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<SoftwareAsset>.Success(rootAsset));
+
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockDependencies));
 
         // -- Act --
         var result =
-            await _service.ImpactAnalysisAsync(rootAsset, AnalysisDirection.Downstream, CancellationToken.None);
+            await _service.ImpactAnalysisAsync(rootId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert --
         result.IsSuccess.Should().BeTrue();

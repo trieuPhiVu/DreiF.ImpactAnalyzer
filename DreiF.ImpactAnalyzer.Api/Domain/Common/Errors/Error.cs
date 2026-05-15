@@ -37,4 +37,6 @@ public static class AssetAbhaengigkeitenErrors
     public static readonly Error AnalysisDataUnavailable = new Error(
         "AssetAbhaengigkeitenErrors.FetchFailed",
         "Không thể tải dữ liệu mạng lưới phụ thuộc để tiến hành phân tích. Vui lòng kiểm tra kết nối Database.");
+    // 409 Conflict hoặc 422 Unprocessable Entity
+    public static readonly Error CircularDependency = new("Asset.CircularDependency", "Không thể thiết lập liên kết vì sẽ tạo ra vòng lặp vô tận.");
 }

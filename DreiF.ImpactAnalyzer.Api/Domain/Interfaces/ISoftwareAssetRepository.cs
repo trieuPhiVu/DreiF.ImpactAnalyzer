@@ -14,7 +14,6 @@ public interface ISoftwareAssetRepository
     // Lấy tất cả để làm danh sách
     Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(AssetFilterCriteria criteria, CancellationToken cancellationToken = default);
     // Các hàm thay đổi trạng thái (thao tác trên RAM nên không cần async)
-    Result Update(SoftwareAsset asset);
     Result Add(SoftwareAsset asset);
     Result Delete(SoftwareAsset asset);
     // Hàm kiểm tra Asset co tồn tại trong hệ thống không
@@ -27,4 +26,5 @@ public interface ISoftwareAssetRepository
         CancellationToken cancellationToken = default);
     Task<Result<SoftwareAsset>> GetByIdWithDeletedAsync(Guid id, CancellationToken cancellationToken = default);
     Task<Result<List<AssetAbhaengigkeit>>> GetAllDependencyGraphDataAsync(CancellationToken cancellationToken = default);
+    Result AddDependency(AssetAbhaengigkeit dependency);
 }

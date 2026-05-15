@@ -16,5 +16,5 @@ public class ImpactedNodeDto
     public string VerantwortlicherEmail { get; set; } = string.Empty;
     
     // -- Thuộc tính đệ quy: Thằng này nằm ở F mấy so với thằng gốc -- //
-    public int DepthLevvel { get; set; }
+    public int DepthLevel { get; set; }
 }

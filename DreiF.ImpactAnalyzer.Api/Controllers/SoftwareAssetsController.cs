@@ -1,3 +1,4 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Responses;
@@ -60,5 +61,13 @@ public class SoftwareAssetsController : ApiController
     {
         var assetResponse = await _service.DeleteAssetAsync(id, ct);
         return HandleResult(assetResponse);
+    }
+
+    [HttpPost("/api/v1/dependencies")]
+    public async Task<IActionResult> CreateDependenciesAsync([FromBody] CreateDependencyRequest dto,
+        CancellationToken ct)
+    {
+        var report = await _service.CreateDependencyAsync(dto, ct);
+        return HandleResult(report);
     }
 }

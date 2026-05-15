@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Services;
@@ -20,6 +21,7 @@ public class SoftwareAssetServiceTests
     private readonly Mock<IUnitOfWork> _unitOfWork;
     private readonly Mock<IValidator<CreateSoftwareAssetRequest>> _validator;
     private readonly Mock<IValidator<UpdateSoftwareAssetRequest>> _validatorUpdate;
+    private readonly Mock<IValidator<CreateDependencyRequest>> _validatorDependency;
     private readonly ISoftwareAssetService _service;
 
     public SoftwareAssetServiceTests()
@@ -29,10 +31,10 @@ public class SoftwareAssetServiceTests
         _unitOfWork = new Mock<IUnitOfWork>();
         _validator = new Mock<IValidator<CreateSoftwareAssetRequest>>();
         _validatorUpdate = new Mock<IValidator<UpdateSoftwareAssetRequest>>();
-
+        _validatorDependency = new Mock<IValidator<CreateDependencyRequest>>();
         // -- Gắn các mock vào trong Service -- //
         _service = new SoftwareAssetService(_unitOfWork.Object,
-            _validator.Object, _validatorUpdate.Object);
+            _validator.Object, _validatorUpdate.Object,  _validatorDependency.Object);
     }
 
     // -- HAPPY CASE -- //

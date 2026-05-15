@@ -1,0 +1,147 @@
+using System.Text;
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
+using DreiF.ImpactAnalyzer.Api.Application.Enums;
+
+namespace DreiF.ImpactAnalyzer.Api.Application.Services;
+
+public static class MermaidGenerator
+{
+    public static string GenerateGraph(ImpactAnalysisReportDto report, GraphViewStrategy strategy)
+    {
+        var sb = new StringBuilder();
+
+        // Định nghĩa hướng từ trên xuống
+        sb.AppendLine("graph TD");
+
+        // -- 1. ĐỊNH NGHĨA CSS CLASSES (Chuẩn IHK: Tinh tế, rõ ràng) --
+        sb.AppendLine("    classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px,color:#333;");
+        sb.AppendLine("    classDef kritisch fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#c62828;");
+        sb.AppendLine("    classDef hoch fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#ef6c00;");
+        sb.AppendLine("    classDef rootNode fill:#e8f5e9,stroke:#2e7d32,stroke-width:3px,color:#1b5e20;");
+
+        // -- 2. VẼ TÂM CHẤN (ROOT NODE) NỔI BẬT LÊN TRƯỚC --
+        // Tìm thông tin của thằng gốc trong danh sách Nodes
+        var rootNodeInfo = report.Nodes.FirstOrDefault(n => n.AssetId == report.RootAssetId);
+        string rootName = rootNodeInfo?.AssetName ?? "Unbekanntes Root Asset";
+        string rootIdStr = report.RootAssetId.ToString("N"); // Khử dấu '-'
+
+        sb.AppendLine("\n    %% --- Tâm chấn của sự thay đổi / lỗi ---");
+        sb.AppendLine("    subgraph SG_Root [Ausgangspunkt / Tâm chấn]");
+        sb.AppendLine($"        {rootIdStr}([{rootName}]):::rootNode");
+        sb.AppendLine("    end\n");
+
+        // -- 3. LOGIC GOM NHÓM ĐỘNG DỰA TRÊN STRATEGY --
+        // Lọc bỏ thằng gốc ra khỏi vòng lặp vẽ nhóm để tránh vẽ trùng
+        var impactedNodes = report.Nodes.Where(n => n.AssetId != report.RootAssetId).ToList();
+
+        IEnumerable<IGrouping<string, ImpactedNodeDto>> groupedNodes;
+
+        switch (strategy)
+        {
+            case GraphViewStrategy.BySystemGroup:
+                groupedNodes = impactedNodes.GroupBy(n =>
+                    string.IsNullOrWhiteSpace(n.SystemGruppe) ? "Nicht zugewiesen" : n.SystemGruppe);
+                break;
+
+            case GraphViewStrategy.ByKritikalitaet:
+                groupedNodes = impactedNodes.GroupBy(n =>
+                    string.IsNullOrWhiteSpace(n.Kritikalitaet) ? "Normal" : n.Kritikalitaet);
+                break;
+
+            case GraphViewStrategy.ByBlastRadius:
+            default:
+                // Sắp xếp tăng dần theo DepthLevel (F1 -> F2 -> F3)
+                groupedNodes = impactedNodes
+                    .OrderBy(n => n.DepthLevel)
+                    .GroupBy(n => $"Schicht {n.DepthLevel} (Ebene {n.DepthLevel})");
+                break;
+        }
+
+        // -- 4. TIẾN HÀNH VẼ CÁC SUBGRAPH VÀ NODE BÊN TRONG --
+        sb.AppendLine("    %% --- Các hệ thống bị ảnh hưởng ---");
+        int groupIndex = 1; // Dùng để tạo ID subgraph an toàn
+
+        foreach (var group in groupedNodes)
+        {
+            string groupLabel = group.Key;
+            string subgraphId = $"SG_Group_{groupIndex++}";
+
+            sb.AppendLine($"    subgraph {subgraphId} [{groupLabel}]");
+
+            foreach (var node in group)
+            {
+                // Khử dấu '-' cho ID của Node
+                string nodeId = node.AssetId.ToString("N");
+
+                // Chọn hình dáng (Shape)
+                string openShape = "(", closeShape = ")"; // Mặc định Web/App (bo góc)
+                switch (node.Type)
+                {
+                    case "DB":
+                        openShape = "[(";
+                        closeShape = ")]";
+                        break; // Hình trụ
+                    case "Web":
+                        openShape = "([";
+                        closeShape = "])";
+                        break;
+                    case "API":
+                    case "DLL":
+                        openShape = "{{";
+                        closeShape = "}}";
+                        break; // Lục giác
+                    case "BatchLauf":
+                    case "Script":
+                        openShape = ">";
+                        closeShape = "]";
+                        break; // Bình hành
+                    case "Infrastructure":
+                        openShape = "((";
+                        closeShape = "))";
+                        break; // Tròn
+                }
+
+                // Lắp ráp node: ID + Shape + Tên
+                string nodeDefinition = $"        {nodeId}{openShape}{node.AssetName}{closeShape}";
+
+                // Gắn màu sắc (Class)
+                if (node.Kritikalitaet == "Kritisch")
+                {
+                    nodeDefinition += ":::kritisch";
+                }
+                else if (node.Kritikalitaet == "Hoch")
+                {
+                    nodeDefinition += ":::hoch";
+                }
+
+                sb.AppendLine(nodeDefinition);
+            }
+
+            sb.AppendLine("    end");
+        }
+
+        // -- 5. VẼ CÁC ĐƯỜNG KẾT NỐI (EDGES) --
+        sb.AppendLine("\n    %% --- Các đường phụ thuộc ---");
+
+        // Loại bỏ các mũi tên trùng lặp (nếu có) để hình đỡ rối
+        List<DependencyEdgeDto> distinctEdges = report.Edges;
+
+        foreach (var edge in distinctEdges)
+        {
+            string quellId = edge.QuellAssetId.ToString("N");
+            string zielId = edge.ZielAssetId.ToString("N");
+
+            // Đường in đậm nếu IstKritisch = true, ngược lại đường nét đứt mỏng
+            string arrow = edge.IstKritisch ? "==>" : "-.->";
+
+            // Text gắn trên mũi tên
+            string label = string.IsNullOrWhiteSpace(edge.Nutzungskontext)
+                ? ""
+                : $"|{edge.Nutzungskontext}|";
+
+            sb.AppendLine($"    {quellId} {arrow}{label} {zielId}");
+        }
+
+        return sb.ToString();
+    }
+}

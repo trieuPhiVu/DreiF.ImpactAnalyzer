@@ -1,5 +1,7 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
+using DreiF.ImpactAnalyzer.Api.Application.Enums;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Domain.Common;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
@@ -16,14 +18,17 @@ public class SoftwareAssetService : ISoftwareAssetService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<CreateSoftwareAssetRequest> _createSoftwareAssetValidator;
     private readonly IValidator<UpdateSoftwareAssetRequest> _updateSoftwareAssetValidator;
+    private readonly IValidator<CreateDependencyRequest> _createDependencyValidator;
 
     public SoftwareAssetService(IUnitOfWork unitOfWork,
         IValidator<CreateSoftwareAssetRequest> createSoftwareAssetValidator,
-        IValidator<UpdateSoftwareAssetRequest> updateSoftwareAssetValidator)
+        IValidator<UpdateSoftwareAssetRequest> updateSoftwareAssetValidator,
+        IValidator<CreateDependencyRequest> createDependencyValidator)
     {
         _unitOfWork = unitOfWork;
         _createSoftwareAssetValidator = createSoftwareAssetValidator;
         _updateSoftwareAssetValidator = updateSoftwareAssetValidator;
+        _createDependencyValidator = createDependencyValidator;
     }
 
     public async Task<Result<SoftwareAssetDetailDto>> GetAssetDetailsByIdAsync(Guid id)
@@ -246,8 +251,21 @@ public class SoftwareAssetService : ISoftwareAssetService
 
     public async Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId,
         AnalysisDirection direction,
+        GraphViewStrategy strategy,
         CancellationToken cancellationToken)
     {
+        if (quellAssetId == Guid.Empty)
+        {
+            return Result<ImpactAnalysisReportDto>.Failure(AssetErrors.InvalidId);
+        }
+
+        // -- Tìm thằng Asset root -- //
+        var assetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdAsync(quellAssetId, cancellationToken);
+        if (!assetResult.IsSuccess)
+        {
+            return Result<ImpactAnalysisReportDto>.Failure(AssetErrors.NotFound);
+        }
+
         // 1. Hốt data từ Repo
         var allDependencies =
             await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(cancellationToken);
@@ -275,8 +293,76 @@ public class SoftwareAssetService : ISoftwareAssetService
         };
         // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
         DfsIterativeEngine(quellAssetId, report, assetAbhaengigkeiten, direction);
+
+        // -- Tính tooán Risk -- //
+        report.UpdateSummary();
+
+        // -- Sinh ra biểu đồ mermaid -- //
+        report.MermaidMarkup = MermaidGenerator.GenerateGraph(report, strategy);
         // 5. Trả về Result.Success(report)
         return Result<ImpactAnalysisReportDto>.Success(report);
+    }
+
+    public async Task<Result<DependencyEdgeDto>> CreateDependencyAsync(CreateDependencyRequest request,
+        CancellationToken ct)
+    {
+        // -- kiểm tra đầu vào dto bằng validation -- // 
+        var resultValidator = await _createDependencyValidator.ValidateAsync(request, ct);
+        if (!resultValidator.IsValid)
+        {
+            var errors = resultValidator.Errors.Select(e => new Error(e.PropertyName, e.ErrorMessage)).ToArray();
+            return ValidationResult<DependencyEdgeDto>.WithErrors(errors);
+        }
+
+        // 1. Hốt data từ Repo
+        var allDependencies =
+            await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(ct);
+        if (!allDependencies.IsSuccess)
+        {
+            return Result<DependencyEdgeDto>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
+        }
+
+        // -- Tạo bảng đồ look up trên ram -- //
+        var assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.QuellAssetId);
+
+        // -- Tạo một cái report ảo đặt root là ziel
+        var mockReport = new ImpactAnalysisReportDto()
+        {
+            RootAssetId = request.ZielAssetId,
+            AnalysisDirection = AnalysisDirection.Downstream
+        };
+
+        DfsIterativeEngine(request.ZielAssetId, mockReport, assetAbhaengigkeiten, AnalysisDirection.Downstream);
+
+        // Nếu trong đám bị ảnh hưởng từ B có chứa A -> vòng lặp
+        bool createCircularDependency = mockReport.Nodes.Any(n => n.AssetId == request.QuellAssetId);
+        if (createCircularDependency)
+        {
+            return Result<DependencyEdgeDto>.Failure(AssetAbhaengigkeitenErrors.CircularDependency);
+        }
+
+        var newDependency = new AssetAbhaengigkeit(request.QuellAssetId, request.ZielAssetId, request.Nutzungskontext,
+            request.IstKritisch);
+        _unitOfWork.SoftwareAssetRepository.AddDependency(newDependency);
+        await _unitOfWork.SaveChangesAsync(ct);
+        
+        // -- Lấy tên Asset (Đảm bảo Datenkonsistenz) -- //
+        // Truy vấn trực tiếp bằng ID để lấy tên chính xác nhất từ bảng gốc (Source of Truth)
+        var quellAssetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdAsync(request.QuellAssetId, ct);
+        var zielAssetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdAsync(request.ZielAssetId, ct);
+
+        var quellName = quellAssetResult.IsSuccess ? quellAssetResult.Value.Bezeichnung : "Unbekannt";
+        var zielName = zielAssetResult.IsSuccess ? zielAssetResult.Value.Bezeichnung : "Unbekannt";
+        var createdEdgeDto = new DependencyEdgeDto()
+        {
+            QuellAssetId = request.QuellAssetId,
+            QuellAssetName = quellName,
+            ZielAssetId = request.ZielAssetId,
+            ZielAssetName = zielName,
+            Nutzungskontext = request.Nutzungskontext,
+            IstKritisch = request.IstKritisch,
+        };
+        return Result<DependencyEdgeDto>.Success(createdEdgeDto);
     }
 
     private void DfsIterativeEngine(Guid quellId, ImpactAnalysisReportDto report,
@@ -286,9 +372,9 @@ public class SoftwareAssetService : ISoftwareAssetService
         var stack = new Stack<(Guid NodeId, int Depth, bool IsFinishing)>();
         var addedNodes = new HashSet<Guid>();
         var addedEdges = new HashSet<(Guid Quell, Guid Ziel)>();
-        
+
         // -- Hai cái túi quan trọng cho circular và diamond -- //
-        var inProzess= new HashSet<Guid>();
+        var inProzess = new HashSet<Guid>();
         var inFinished = new HashSet<Guid>();
         // -- Đánh dấu thằng gốc đã biết r -- //
         addedNodes.Add(quellId);
@@ -304,9 +390,10 @@ public class SoftwareAssetService : ISoftwareAssetService
             if (isFinishing)
             {
                 inProzess.Remove(currentId); // Đã đi hết các nhánh con, gỡ ra khỏi diện nghi vấn
-                inFinished.Add(currentId);   // Đánh dấu xong xuôi
+                inFinished.Add(currentId); // Đánh dấu xong xuôi
                 continue;
             }
+
             // --- ĐÂY LÀ CHỖ BẮT VÒNG LẶP XỊN --- //
             if (inProzess.Contains(currentId))
             {
@@ -319,7 +406,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             {
                 continue;
             }
-            
+
             // -- đánh dấu đã đi qua -- //
             inProzess.Add(currentId);
             // Đẩy lại chính nó vào stack nhưng kèm flag "isFinishing = true" để xử lý sau khi xong các con
@@ -337,7 +424,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                         AssetId = zielNode.Id,
                         AssetName = zielNode.Bezeichnung,
                         BetroffeneNutzerZahl = zielNode.BetroffeneNutzerZahl,
-                        DepthLevvel = currentDepth,
+                        DepthLevel = currentDepth,
                         Kritikalitaet = zielNode.Kritikalitaet.ToString(),
                         Kundensegment = zielNode.Kundensegment,
                         Status = zielNode.Status.ToString(),
@@ -346,10 +433,10 @@ public class SoftwareAssetService : ISoftwareAssetService
                         Verantwortlicher = zielNode.Verantwortlicher,
                         VerantwortlicherEmail = zielNode.VerantwortlicherEmail,
                     });
-                    
+
                     addedNodes.Add(zielNode.Id);
                 }
-                
+
                 // -- Dùng để check không add trùng 1 mũi tên 2 lần -- //
                 var edgeKey = (edge.QuellAssetId, edge.ZielAssetId);
                 if (!addedEdges.Contains(edgeKey))
@@ -363,6 +450,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                     });
                     addedEdges.Add(edgeKey);
                 }
+
                 stack.Push((zielNode.Id, currentDepth + 1, false));
             }
         }

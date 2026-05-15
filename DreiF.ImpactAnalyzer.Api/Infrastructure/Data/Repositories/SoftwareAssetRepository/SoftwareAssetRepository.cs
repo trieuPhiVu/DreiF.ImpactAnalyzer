@@ -107,12 +107,6 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         return Result<SoftwareAsset>.Success(asset);
     }
 
-    public Result Update(SoftwareAsset asset)
-    {
-        _dbContext.SoftwareAssets.Update(asset);
-        return Result.Success();
-    }
-
     public Result Add(SoftwareAsset asset)
     {
         _dbContext.SoftwareAssets.Add(asset);
@@ -174,5 +168,11 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
             .AsNoTracking()
             .ToListAsync(cancellationToken);
         return Result<List<AssetAbhaengigkeit>>.Success(dependencies);
+    }
+
+    public Result AddDependency(AssetAbhaengigkeit dependency)
+    {
+        _dbContext.AssetAbhaengigkeiten.Add(dependency);
+        return Result.Success();
     }
 }
