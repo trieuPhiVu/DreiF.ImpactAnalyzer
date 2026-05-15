@@ -45,7 +45,7 @@ public class SoftwareAssetsController : ApiController
                 ApiResponse<Guid>.Success(assetResponse.Value!));
         }
 
-        return HandleResult(assetResponse);
+        return HandleCreatedResult(assetResponse);
     }
 
     [HttpPut("{id:guid}")]
@@ -67,7 +67,8 @@ public class SoftwareAssetsController : ApiController
     public async Task<IActionResult> CreateDependenciesAsync([FromBody] CreateDependencyRequest dto,
         CancellationToken ct)
     {
-        var report = await _service.CreateDependencyAsync(dto, ct);
-        return HandleResult(report);
+        var edgeResult = await _service.CreateDependencyAsync(dto, ct);
+        
+        return HandleCreatedResult(edgeResult);
     }
 }

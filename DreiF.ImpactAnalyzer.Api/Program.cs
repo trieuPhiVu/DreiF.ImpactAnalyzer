@@ -1,3 +1,4 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Services;
@@ -13,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 // -- Register Fluent Validation -- //
 builder.Services.AddScoped<IValidator<CreateSoftwareAssetRequest>, CreateSoftwareAssetRequestValidator>();
 builder.Services.AddScoped<IValidator<UpdateSoftwareAssetRequest>, UpdateSoftwareAssetRequestValidator>();
+builder.Services.AddScoped<IValidator<CreateDependencyRequest>, CreateDependencyRequestValidator>(); 
 // -- Register DbContext -- //
 builder.Services.AddDbContext<ImpactAnalyzerDbContext>(option => 
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
