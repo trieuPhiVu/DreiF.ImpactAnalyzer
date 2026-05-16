@@ -35,5 +35,18 @@ public class AnalysisController : ApiController
         // Gọi hàm của Base Controller -> Tự trả về 200 OK + vỏ bọc ApiResponse
         return HandleResult(result);
     }
-    
+    /// <summary>
+    /// UC3: Quét Radar toàn bộ DB để tìm lỗi kiến trúc (Technical Debt - Circular Dependencies)
+    /// </summary>
+    /// <param name="ct">Cancellation Token</param>
+    /// <returns>Danh sách các vòng lặp bị bắt quả tang kèm chi tiết từng cạnh</returns>
+    [HttpGet("circular")]
+    public async Task<IActionResult> AuditArchitecturalLoopsAsync(CancellationToken ct = default)
+    {
+        // Kích hoạt máy quét Rada dưới tầng Service
+        var result = await _softwareAssetService.AuditArchitecturalLoopsAsync(ct);
+
+        // Bọc vỏ ApiResponse (tự bắt lỗi 400/404/500 nếu có)
+        return HandleResult(result);
+    }
 }

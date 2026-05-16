@@ -362,7 +362,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             request.IstKritisch);
         _unitOfWork.SoftwareAssetRepository.AddDependency(newDependency);
         await _unitOfWork.SaveChangesAsync(ct);
-        
+
         // -- Lấy tên Asset (Đảm bảo Datenkonsistenz) -- //
         // Truy vấn trực tiếp bằng ID để lấy tên chính xác nhất từ bảng gốc (Source of Truth)
         var quellAssetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdAsync(request.QuellAssetId, ct);
@@ -389,10 +389,130 @@ public class SoftwareAssetService : ISoftwareAssetService
         {
             return Result.Failure(dependencyResult.ErrorInfo);
         }
+
         var dependency = dependencyResult.Value;
         _unitOfWork.SoftwareAssetRepository.RemoveDependency(dependency);
         await _unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
+    }
+
+    public async Task<Result<ArchitecturalAuditReportDto>> AuditArchitecturalLoopsAsync(CancellationToken ct)
+    {
+        // -- Kéo dữ liệu lên Ram -- //
+        var allAssetsResult = await _unitOfWork.SoftwareAssetRepository.GetAllAsync(ct);
+        var allDepsResult = await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(ct);
+
+        if (!allAssetsResult.IsSuccess || !allDepsResult.IsSuccess)
+        {
+            return Result<ArchitecturalAuditReportDto>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
+        }
+
+        var allAssets = allAssetsResult.Value;
+        var assetLookup = allDepsResult.Value.ToLookup(d => d.QuellAssetId);
+
+        // -- Khởi tạo các biến tòoàn cục -- //
+        var globalFinished = new HashSet<Guid>();
+        var report = new ArchitecturalAuditReportDto { TotalNodesScanned = allAssets.Count() };
+        // --- BƯỚC 3: Duyệt qua từng Asset trong hệ thống ---
+        foreach (var asset in allAssets)
+        {
+            // Nếu đã quét xong 100% ở vòng lặp trước thì bỏ qua
+            if (globalFinished.Contains(asset.Id)) continue;
+
+            // Khởi tạo đồ nghề cho thuật toán DFS
+            var stack = new Stack<(Guid NodeId, List<Guid> Path, bool IsFinishing)>();
+            var inProzess = new HashSet<Guid>();
+
+            stack.Push((asset.Id, new List<Guid> { asset.Id }, false));
+
+            // --- BƯỚC 4: Bắt đầu vòng lặp duyệt đồ thị ---
+            while (stack.Count > 0)
+            {
+                var current = stack.Pop();
+                var currentId = current.NodeId;
+                var currentPath = current.Path;
+
+                // XỬ LÝ RÚT QUÂN: Đã đi hết các nhánh con của Node này
+                if (current.IsFinishing)
+                {
+                    inProzess.Remove(currentId);
+                    globalFinished.Add(currentId);
+                    continue;
+                }
+
+                // XỬ LÝ BẮT VÒNG LẶP: Node này đang nằm trong đường đi hiện tại
+                if (inProzess.Contains(currentId))
+                {
+                    // Cắt lấy đoạn bị lặp (Ví dụ: A -> B -> C -> B, thì cắt lấy B -> C)
+                    var cycleStartIndex = currentPath.IndexOf(currentId);
+                    var cycleIds = currentPath.Skip(cycleStartIndex).ToList();
+
+                    var pathNames =
+                        cycleIds.Select(id => allAssets.FirstOrDefault(a => a.Id == id)?.Bezeichnung ?? "Unbekannt");
+                    var cyclePathStr = string.Join(" -> ", pathNames) + $" -> {pathNames.First()}";
+
+                    // Đóng gói DTO nếu vòng lặp này chưa từng bị phát hiện
+                    if (!report.DetectedCycles.Any(c => c.CyclePath == cyclePathStr))
+                    {
+                        var edges = new List<DependencyEdgeDto>();
+
+                        for (int i = 0; i < cycleIds.Count; i++)
+                        {
+                            var quellId = cycleIds[i];
+                            var zielId = cycleIds[(i + 1) % cycleIds.Count]; // % để nối thằng cuối về thằng đầu
+
+                            var quellAsset = allAssets.FirstOrDefault(a => a.Id == quellId);
+                            var zielAsset = allAssets.FirstOrDefault(a => a.Id == zielId);
+                            var dependencyEntity = assetLookup[quellId].FirstOrDefault(d => d.ZielAssetId == zielId);
+
+                            if (quellAsset != null && zielAsset != null && dependencyEntity != null)
+                            {
+                                edges.Add(new DependencyEdgeDto
+                                {
+                                    QuellAssetId = quellId,
+                                    QuellAssetName = quellAsset.Bezeichnung,
+                                    ZielAssetId = zielId,
+                                    ZielAssetName = zielAsset.Bezeichnung,
+                                    Nutzungskontext = dependencyEntity.Nutzungskontext ?? string.Empty,
+                                    IstKritisch = dependencyEntity.IstKritisch
+                                });
+                            }
+                        }
+
+                        report.DetectedCycles.Add(new CycleDetailsDto
+                        {
+                            CyclePath = cyclePathStr,
+                            Edges = edges,
+                            HighestKritikalitaet = cycleIds
+                                .Select(id => allAssets.FirstOrDefault(a => a.Id == id)?.Kritikalitaet.ToString())
+                                .OrderByDescending(k => k == "Kritisch" ? 4 : k == "Hoch" ? 3 : k == "Mittel" ? 2 : 1)
+                                .FirstOrDefault() ?? "Gering"
+                        });
+                    }
+
+                    continue; // Lùi lại, không đi sâu thêm vào vòng lặp này nữa
+                }
+
+                // Nếu gặp một Node an toàn đã được duyệt từ nhánh khác (Diamond)
+                if (globalFinished.Contains(currentId)) continue;
+
+                // ĐÁNH DẤU TIẾN QUÂN
+                inProzess.Add(currentId);
+
+                // Đẩy lại chính nó vào Stack nhưng đánh dấu cờ IsFinishing = true để xử lý rút quân sau này
+                stack.Push((currentId, currentPath, true));
+
+                // Đẩy các thằng con vào Stack để đi tiếp
+                foreach (var edge in assetLookup[currentId])
+                {
+                    var nextPath = new List<Guid>(currentPath) { edge.ZielAssetId };
+                    stack.Push((edge.ZielAssetId, nextPath, false));
+                }
+            }
+        }
+
+        report.TotalCyclesFound = report.DetectedCycles.Count;
+        return Result<ArchitecturalAuditReportDto>.Success(report);
     }
 
     private void DfsIterativeEngine(Guid quellId, ImpactAnalysisReportDto report,
@@ -446,7 +566,22 @@ public class SoftwareAssetService : ISoftwareAssetService
 
             foreach (var edge in zielEdges)
             {
+                // 1. Xác định đúng Node tiếp theo dựa theo hướng chạy
                 var zielNode = direction == AnalysisDirection.Downstream ? edge.ZielAsset : edge.QuellAsset;
+
+                // 2. CHECK VÒNG LẶP & DIAMOND TRƯỚC (Né việc xử lý thừa)
+                if (inProzess.Contains(zielNode.Id))
+                {
+                    report.HasCircularDependency = true;
+                    continue; // Gặp vòng lặp thì báo cáo rồi bỏ qua, không Push vô Stack
+                }
+
+                if (inFinished.Contains(zielNode.Id))
+                {
+                    continue; // Gặp Diamond thì bỏ qua luôn
+                }
+
+                // 3. LOG BÁO CÁO (Chỉ log khi Node thực sự hợp lệ và đi tiếp được)
                 if (!addedNodes.Contains(zielNode.Id))
                 {
                     report.Nodes.Add(new ImpactedNodeDto()
@@ -454,7 +589,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                         AssetId = zielNode.Id,
                         AssetName = zielNode.Bezeichnung,
                         BetroffeneNutzerZahl = zielNode.BetroffeneNutzerZahl,
-                        DepthLevel = currentDepth,
+                        DepthLevel = currentDepth, // Lấy độ sâu hiện tại để log
                         Kritikalitaet = zielNode.Kritikalitaet.ToString(),
                         Kundensegment = zielNode.Kundensegment,
                         Status = zielNode.Status.ToString(),
@@ -467,7 +602,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                     addedNodes.Add(zielNode.Id);
                 }
 
-                // -- Dùng để check không add trùng 1 mũi tên 2 lần -- //
+                // Log mũi tên (Edge) kết nối giữa 2 Node
                 var edgeKey = (edge.QuellAssetId, edge.ZielAssetId);
                 if (!addedEdges.Contains(edgeKey))
                 {
@@ -481,6 +616,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                     addedEdges.Add(edgeKey);
                 }
 
+                // 4. PUSH VÀO STACK AN TOÀN
                 stack.Push((zielNode.Id, currentDepth + 1, false));
             }
         }

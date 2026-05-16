@@ -21,4 +21,5 @@ public interface ISoftwareAssetService
     Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId, AnalysisDirection direction, GraphViewStrategy strategy ,CancellationToken cancellationToken);
     Task<Result<DependencyEdgeDto>> CreateDependencyAsync(CreateDependencyRequest dto, CancellationToken ct);
     Task<Result> DeleteDependencyAsync(Guid quellId, Guid zielId, CancellationToken ct);
+    Task<Result<ArchitecturalAuditReportDto>> AuditArchitecturalLoopsAsync(CancellationToken ct);
 }

@@ -93,6 +93,12 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         return Result<IEnumerable<SoftwareAsset>>.Success(assets);
     }
 
+    public async Task<Result<IEnumerable<SoftwareAsset>>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        var assets =  await _dbContext.SoftwareAssets.AsNoTracking().ToListAsync(cancellationToken);
+        return Result<IEnumerable<SoftwareAsset>>.Success(assets);
+    }
+
     public async Task<Result<SoftwareAsset>> GetByIdWithDependenciesAsync(Guid id,
         CancellationToken cancellationToken = default)
     {
@@ -195,6 +201,7 @@ public class SoftwareAssetRepository : ISoftwareAssetRepository
         {
             return Result<AssetAbhaengigkeit>.Failure(AssetAbhaengigkeitenErrors.NotFound);
         }
+
         return Result<AssetAbhaengigkeit>.Success(dependency);
     }
 }
