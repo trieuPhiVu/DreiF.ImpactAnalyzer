@@ -103,7 +103,8 @@ public static class MermaidGenerator
 
                 // Lắp ráp node: ID + Shape + Tên
                 // Thêm asset_ vào trước nodeId để né phốt bắt đầu bằng số
-                string nodeDefinition = $"        asset_{nodeId}{openShape}\"{node.AssetName}\"{closeShape}"; // Bọc \" \" quanh tên node
+                string nodeDefinition =
+                    $"        asset_{nodeId}{openShape}\"{node.AssetName}\"{closeShape}"; // Bọc \" \" quanh tên node
 
                 // Gắn màu sắc (Class)
                 if (node.Kritikalitaet == "Kritisch")
@@ -143,6 +144,62 @@ public static class MermaidGenerator
 
             sb.AppendLine($"    {quellId} {arrow}{label} {zielId}");
         }
+
+        return sb.ToString();
+    }
+
+    public static string GenerateCycleGraph(CycleDetailsDto cycleInfo)
+    {
+        var sb = new StringBuilder();
+
+        // Dùng đồ thị dạng vòng (để nó tự dàn layout cho đẹp với các đồ thị xoay vòng)
+        // Hoặc giữ nguyên 'graph TD' (Top-Down) tùy ông, Mermaid tự lo khoản uốn lượn
+        sb.AppendLine("graph TD");
+
+        // -- 1. ĐỊNH NGHĨA CSS (Nhấn mạnh sự nguy hiểm của vòng lặp) --
+        sb.AppendLine("    classDef cycleNode fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#c62828;");
+
+        // -- 2. BÓC TÁCH NODE TỪ EDGES --
+        // Gom tất cả ID và Tên từ đầu Quell (Nguồn) và Ziel (Đích) vào một Dictionary để tự động lọc trùng
+        var uniqueNodes = new Dictionary<Guid, string>();
+        foreach (var edge in cycleInfo.Edges)
+        {
+            uniqueNodes.TryAdd(edge.QuellAssetId, edge.QuellAssetName);
+            uniqueNodes.TryAdd(edge.ZielAssetId, edge.ZielAssetName);
+        }
+
+        // -- 3. VẼ CÁC THÀNH PHẦN (NODES) --
+        sb.AppendLine("\n    %% --- Các thành phần dính líu tới vòng lặp ---");
+        foreach (var node in uniqueNodes)
+        {
+            // Khử dấu '-' và thêm asset_ y như cũ để né phốt Mermaid
+            string nodeIdStr = "asset_" + node.Key.ToString("N");
+            string nodeName = node.Value;
+
+            // Cứ mặc định xài hình ([ ]) bo góc cho mượt, áp luôn class đỏ lè
+            sb.AppendLine($"    {nodeIdStr}([\"{nodeName}\"]):::cycleNode");
+        }
+
+        // -- 4. VẼ CÁC MẮT XÍCH (EDGES) TẠO THÀNH VÒNG --
+        sb.AppendLine("\n    %% --- Các mũi tên khép kín vòng lặp ---");
+        foreach (var edge in cycleInfo.Edges)
+        {
+            string quellId = "asset_" + edge.QuellAssetId.ToString("N");
+            string zielId = "asset_" + edge.ZielAssetId.ToString("N");
+
+            // Vòng lặp thì mũi tên in đậm ==> cho nó dằn mặt
+            // Có bọc thêm \" \" quanh label để lỡ NutzungsKontext có ký tự lạ nó không bể font
+            string label = string.IsNullOrWhiteSpace(edge.Nutzungskontext)
+                ? ""
+                : $"|\"{edge.Nutzungskontext}\"|";
+
+            sb.AppendLine($"    {quellId} ==>{label} {zielId}");
+        }
+
+        // -- 5. NHUỘM ĐỎ CÁC MŨI TÊN --
+        // Đổi toàn bộ màu đường line trong cái đồ thị này thành màu đỏ luôn
+        sb.AppendLine("\n    %% --- Đổi màu mũi tên ---");
+        sb.AppendLine("    linkStyle default stroke:#c62828,stroke-width:2px,color:#c62828;");
 
         return sb.ToString();
     }

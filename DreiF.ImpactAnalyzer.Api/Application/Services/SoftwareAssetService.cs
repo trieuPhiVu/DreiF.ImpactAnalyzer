@@ -1,4 +1,5 @@
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.KritikalitaetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Enums;
@@ -309,7 +310,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             DepthLevel = 0 // Tâm chấn thì nằm ở Level 0
         });
         // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
-        DfsIterativeEngine(quellAssetId, report, assetAbhaengigkeiten, direction);
+        DfsIterativeEngineImpact(quellAssetId, report, assetAbhaengigkeiten, direction);
 
         // -- Tính tooán Risk -- //
         report.UpdateSummary();
@@ -349,7 +350,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             AnalysisDirection = AnalysisDirection.Downstream
         };
 
-        DfsIterativeEngine(request.ZielAssetId, mockReport, assetAbhaengigkeiten, AnalysisDirection.Downstream);
+        DfsIterativeEngineImpact(request.ZielAssetId, mockReport, assetAbhaengigkeiten, AnalysisDirection.Downstream);
 
         // Nếu trong đám bị ảnh hưởng từ B có chứa A -> vòng lặp
         bool createCircularDependency = mockReport.Nodes.Any(n => n.AssetId == request.QuellAssetId);
@@ -525,10 +526,90 @@ public class SoftwareAssetService : ISoftwareAssetService
         }
 
         report.TotalCyclesFound = report.DetectedCycles.Count;
+        foreach (var cycleDetailsDto in report.DetectedCycles)
+        {
+            cycleDetailsDto.MermaidMarkup = MermaidGenerator.GenerateCycleGraph(cycleDetailsDto);
+        }
+
         return Result<ArchitecturalAuditReportDto>.Success(report);
     }
 
-    private void DfsIterativeEngine(Guid quellId, ImpactAnalysisReportDto report,
+    public async Task<Result<List<CriticalHubDto>>> GetCriticalHubsAsync(int topN, CancellationToken ct)
+    {
+        // -- Kéo hết dữ liệu từ ram -- //
+        var allAssetsResult = await _unitOfWork.SoftwareAssetRepository.GetAllAsync(ct);
+        var allDependenciesResult = await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(ct);
+        if (!allDependenciesResult.IsSuccess || !allAssetsResult.IsSuccess)
+        {
+            return Result<List<CriticalHubDto>>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
+        }
+
+        var allAssets = allAssetsResult.Value;
+        var assetDic = allAssets.ToDictionary(a => a.Id);
+        // -- Tìm theo hướng upstream -- //
+        var allDependencies = allDependenciesResult.Value.ToLookup(d => d.ZielAssetId);
+        long totalGlobalUsers = allAssets.Sum(a => a.BetroffeneNutzerZahl);
+        var hubScores = new List<CriticalHubDto>();
+        // -- Chạy DFS đo lường rủi ro cho từng Asset -- //
+        foreach (var asset in allAssets)
+        {
+            var stack = new Stack<Guid>();
+            var impactedSystemIds = new HashSet<Guid>();
+            long totalUsersAtRisk = 0;
+
+            stack.Push(asset.Id);
+            impactedSystemIds.Add(asset.Id);
+            while (stack.Count > 0)
+            {
+                var currentId = stack.Pop();
+                if (assetDic.TryGetValue(currentId, out var currentAsset))
+                {
+                    totalUsersAtRisk += currentAsset.BetroffeneNutzerZahl;
+                }
+
+                // -- Tìm những thằng cấp trên đang phụ thuộc vào curentId này
+                var impactedEdges = allDependencies[currentId];
+                foreach (var edge in impactedEdges)
+                {
+                    var parentId = edge.QuellAssetId;
+                    if (impactedSystemIds.Add(parentId))
+                    {
+                        stack.Push(parentId);
+                    }
+                }
+            }
+
+            // -- Tính ảnh hưởng toàn cục -- //
+            double globalImpactPercent = totalGlobalUsers > 0
+                ? Math.Round((double)totalUsersAtRisk / totalGlobalUsers * 100, 2)
+                : 0;
+            hubScores.Add(new CriticalHubDto()
+            {
+                AssetId = asset.Id,
+                AssetName = asset.Bezeichnung,
+                Type = asset.Typ.ToString(),
+                Kritikalitaet = asset.Kritikalitaet.ToString(),
+                DirectUsers = asset.BetroffeneNutzerZahl,
+                BlastRadiusUsers = totalUsersAtRisk,
+                ImpactSystemCount = impactedSystemIds.Count - 1, // Trừ chính nó ra
+                GlobalImpactPercent = globalImpactPercent
+            });
+        }
+
+        // -- BƯỚC 4: Sắp xếp để tìm ra những "Trùm Cuối" nguy hiểm nhất -- //
+        var topRisks = hubScores
+            .OrderByDescending(h => h.BlastRadiusUsers) // Ưu tiên 1: Thằng nào làm chết nhiều user nhất lên đầu
+            .ThenByDescending(h => h.ImpactSystemCount) // Ưu tiên 2: Thằng nào kéo sập nhiều app nhất
+            .ThenByDescending(h =>
+                h.Kritikalitaet == "Kritisch" ? 4 :
+                h.Kritikalitaet == "Hoch" ? 3 :
+                h.Kritikalitaet == "Mittel" ? 2 : 1) // Ưu tiên 3: Độ nghiêm trọng nội tại
+            .Take(topN) // Chỉ lấy top N thằng theo yêu cầu của API
+            .ToList();
+        return Result<List<CriticalHubDto>>.Success(topRisks);
+    }
+
+    private void DfsIterativeEngineImpact(Guid quellId, ImpactAnalysisReportDto report,
         ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten, AnalysisDirection direction)
     {
         // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại]

@@ -1,4 +1,5 @@
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.KritikalitaetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Enums;
@@ -22,4 +23,5 @@ public interface ISoftwareAssetService
     Task<Result<DependencyEdgeDto>> CreateDependencyAsync(CreateDependencyRequest dto, CancellationToken ct);
     Task<Result> DeleteDependencyAsync(Guid quellId, Guid zielId, CancellationToken ct);
     Task<Result<ArchitecturalAuditReportDto>> AuditArchitecturalLoopsAsync(CancellationToken ct);
+    Task<Result<List<CriticalHubDto>>> GetCriticalHubsAsync(int topN, CancellationToken ct);
 }
