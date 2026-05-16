@@ -409,10 +409,12 @@ public class SoftwareAssetService : ISoftwareAssetService
 
         var allAssets = allAssetsResult.Value;
         var assetLookup = allDepsResult.Value.ToLookup(d => d.QuellAssetId);
+        var assetDic = allAssets.ToDictionary(a => a.Id);
 
-        // -- Khởi tạo các biến tòoàn cục -- //
-        var globalFinished = new HashSet<Guid>();
         var report = new ArchitecturalAuditReportDto { TotalNodesScanned = allAssets.Count() };
+        // -- Khởi tạo các biến tòoàn cục dùng để lưu vết -- //
+        var globalFinished = new HashSet<Guid>();
+        var detectedCycleHashes = new HashSet<string>();
         // --- BƯỚC 3: Duyệt qua từng Asset trong hệ thống ---
         foreach (var asset in allAssets)
         {
@@ -420,77 +422,24 @@ public class SoftwareAssetService : ISoftwareAssetService
             if (globalFinished.Contains(asset.Id)) continue;
 
             // Khởi tạo đồ nghề cho thuật toán DFS
-            var stack = new Stack<(Guid NodeId, List<Guid> Path, bool IsFinishing)>();
+            var stack = new Stack<(Guid NodeId, bool IsFinishing)>();
             var inProzess = new HashSet<Guid>();
-
-            stack.Push((asset.Id, new List<Guid> { asset.Id }, false));
+            var activePath = new List<Guid>();
+            stack.Push((asset.Id, false));
 
             // --- BƯỚC 4: Bắt đầu vòng lặp duyệt đồ thị ---
             while (stack.Count > 0)
             {
                 var current = stack.Pop();
                 var currentId = current.NodeId;
-                var currentPath = current.Path;
 
                 // XỬ LÝ RÚT QUÂN: Đã đi hết các nhánh con của Node này
                 if (current.IsFinishing)
                 {
                     inProzess.Remove(currentId);
                     globalFinished.Add(currentId);
+                    activePath.RemoveAt(activePath.Count - 1);
                     continue;
-                }
-
-                // XỬ LÝ BẮT VÒNG LẶP: Node này đang nằm trong đường đi hiện tại
-                if (inProzess.Contains(currentId))
-                {
-                    // Cắt lấy đoạn bị lặp (Ví dụ: A -> B -> C -> B, thì cắt lấy B -> C)
-                    var cycleStartIndex = currentPath.IndexOf(currentId);
-                    var cycleIds = currentPath.Skip(cycleStartIndex).ToList();
-
-                    var pathNames =
-                        cycleIds.Select(id => allAssets.FirstOrDefault(a => a.Id == id)?.Bezeichnung ?? "Unbekannt");
-                    var cyclePathStr = string.Join(" -> ", pathNames) + $" -> {pathNames.First()}";
-
-                    // Đóng gói DTO nếu vòng lặp này chưa từng bị phát hiện
-                    if (!report.DetectedCycles.Any(c => c.CyclePath == cyclePathStr))
-                    {
-                        var edges = new List<DependencyEdgeDto>();
-
-                        for (int i = 0; i < cycleIds.Count; i++)
-                        {
-                            var quellId = cycleIds[i];
-                            var zielId = cycleIds[(i + 1) % cycleIds.Count]; // % để nối thằng cuối về thằng đầu
-
-                            var quellAsset = allAssets.FirstOrDefault(a => a.Id == quellId);
-                            var zielAsset = allAssets.FirstOrDefault(a => a.Id == zielId);
-                            var dependencyEntity = assetLookup[quellId].FirstOrDefault(d => d.ZielAssetId == zielId);
-
-                            if (quellAsset != null && zielAsset != null && dependencyEntity != null)
-                            {
-                                edges.Add(new DependencyEdgeDto
-                                {
-                                    QuellAssetId = quellId,
-                                    QuellAssetName = quellAsset.Bezeichnung,
-                                    ZielAssetId = zielId,
-                                    ZielAssetName = zielAsset.Bezeichnung,
-                                    Nutzungskontext = dependencyEntity.Nutzungskontext ?? string.Empty,
-                                    IstKritisch = dependencyEntity.IstKritisch
-                                });
-                            }
-                        }
-
-                        report.DetectedCycles.Add(new CycleDetailsDto
-                        {
-                            CyclePath = cyclePathStr,
-                            Edges = edges,
-                            HighestKritikalitaet = cycleIds
-                                .Select(id => allAssets.FirstOrDefault(a => a.Id == id)?.Kritikalitaet.ToString())
-                                .OrderByDescending(k => k == "Kritisch" ? 4 : k == "Hoch" ? 3 : k == "Mittel" ? 2 : 1)
-                                .FirstOrDefault() ?? "Gering"
-                        });
-                    }
-
-                    continue; // Lùi lại, không đi sâu thêm vào vòng lặp này nữa
                 }
 
                 // Nếu gặp một Node an toàn đã được duyệt từ nhánh khác (Diamond)
@@ -498,15 +447,79 @@ public class SoftwareAssetService : ISoftwareAssetService
 
                 // ĐÁNH DẤU TIẾN QUÂN
                 inProzess.Add(currentId);
-
+                activePath.Add(currentId);
                 // Đẩy lại chính nó vào Stack nhưng đánh dấu cờ IsFinishing = true để xử lý rút quân sau này
-                stack.Push((currentId, currentPath, true));
-
-                // Đẩy các thằng con vào Stack để đi tiếp
+                stack.Push((currentId, true));
                 foreach (var edge in assetLookup[currentId])
                 {
-                    var nextPath = new List<Guid>(currentPath) { edge.ZielAssetId };
-                    stack.Push((edge.ZielAssetId, nextPath, false));
+                    var zielNodeId = edge.ZielAssetId;
+
+                    // NẾU BẮT ĐƯỢC VÒNG LẶP RỒI NÈ
+                    if (inProzess.Contains(zielNodeId))
+                    {
+                        // Cắt lấy đoạn bị lặp từ cuốn sổ activePath
+                        var cycleStartIndex = activePath.IndexOf(zielNodeId);
+                        var cycleIds = activePath.Skip(cycleStartIndex).ToList();
+
+                        // Tạo mã định danh chống trùng (A->B->C giống B->C->A)
+                        var orderedCycleForHash = cycleIds.OrderBy(id => id).Select(id => id.ToString());
+                        var cycleHashKey = string.Join("|", orderedCycleForHash);
+
+                        // Nếu vòng lặp chưa từng xuất hiện
+                        if (detectedCycleHashes.Add(cycleHashKey))
+                        {
+                            // Dùng assetDic để lấy tên cực nhanh
+                            var pathNames = cycleIds.Select(id => assetDic[id].Bezeichnung);
+                            var cyclePathStr = string.Join(" -> ", pathNames) +
+                                               $" -> {assetDic[zielNodeId].Bezeichnung}";
+
+                            var edges = new List<DependencyEdgeDto>();
+
+                            for (int i = 0; i < cycleIds.Count; i++)
+                            {
+                                var quellId = cycleIds[i];
+                                var zielId = cycleIds[(i + 1) % cycleIds.Count];
+
+                                // Lấy object từ assetDic thay vì xài FirstOrDefault(allAssets)
+                                var quellAsset = assetDic[quellId];
+                                var zielAsset = assetDic[zielId];
+                                var dependencyEntity =
+                                    assetLookup[quellId].FirstOrDefault(d => d.ZielAssetId == zielId);
+
+                                if (dependencyEntity != null)
+                                {
+                                    edges.Add(new DependencyEdgeDto
+                                    {
+                                        QuellAssetId = quellId,
+                                        QuellAssetName = quellAsset.Bezeichnung,
+                                        ZielAssetId = zielId,
+                                        ZielAssetName = zielAsset.Bezeichnung,
+                                        Nutzungskontext = dependencyEntity.Nutzungskontext ?? string.Empty,
+                                        IstKritisch = dependencyEntity.IstKritisch
+                                    });
+                                }
+                            }
+
+                            report.DetectedCycles.Add(new CycleDetailsDto
+                            {
+                                CyclePath = cyclePathStr,
+                                Edges = edges,
+                                HighestKritikalitaet = cycleIds
+                                    .Select(id => assetDic[id].Kritikalitaet.ToString())
+                                    .OrderByDescending(k =>
+                                        k == "Kritisch" ? 4 : k == "Hoch" ? 3 : k == "Mittel" ? 2 : 1)
+                                    .FirstOrDefault() ?? "Gering"
+                            });
+                        }
+
+                        continue; // Ghi chép vòng lặp xong thì bỏ qua, không Push vô Stack
+                    }
+
+                    // Nếu gặp thằng con đã an toàn (Diamond) thì bỏ qua
+                    if (globalFinished.Contains(zielNodeId)) continue;
+
+                    // Nếu thằng con sạch sẽ 100% -> Cho đứng xếp hàng vô Stack
+                    stack.Push((zielNodeId, false));
                 }
             }
         }
