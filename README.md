@@ -40,7 +40,6 @@
 **Hinweis:** Die Backend-Architektur, die Graph-Engine und die API-Endpunkte sind vollständig funktionsfähig und getestet. Die grafische Benutzeroberfläche (Web UI) befindet sich aktuell noch in der Entwicklung. In Kürze wird das System um ein responsives Frontend erweitert, welches auf **Tailwind CSS** basiert und die berechneten Daten über **Mermaid.js** visuell als interaktive Graphen darstellt.
 
 ---
-algorithmus
 ## <a id="projektstruktur"></a>📂 Projektstruktur
 
 Um die Komplexität niedrig zu halten, wurde die Architektur als logische Schichtentrennung (Namespaces/Ordner) innerhalb eines einzigen API-Projekts realisiert. Die Schichten greifen strikt von außen nach innen zu:
