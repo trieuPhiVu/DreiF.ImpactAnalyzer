@@ -663,6 +663,18 @@ public class SoftwareAssetService : ISoftwareAssetService
                 // 1. Xác định đúng Node tiếp theo dựa theo hướng chạy
                 var zielNode = direction == AnalysisDirection.Downstream ? edge.ZielAsset : edge.QuellAsset;
 
+                var edgeKey = (edge.QuellAssetId, edge.ZielAssetId);
+                if (!addedEdges.Contains(edgeKey))
+                {
+                    report.Edges.Add(new DependencyEdgeDto()
+                    {
+                        QuellAssetId = edge.QuellAssetId,
+                        QuellAssetName = edge.QuellAsset.Bezeichnung,
+                        ZielAssetId = edge.ZielAssetId,
+                        ZielAssetName = edge.ZielAsset.Bezeichnung,
+                    });
+                    addedEdges.Add(edgeKey);
+                }
                 // 2. CHECK VÒNG LẶP & DIAMOND TRƯỚC (Né việc xử lý thừa)
                 if (inProzess.Contains(zielNode.Id))
                 {
@@ -694,20 +706,6 @@ public class SoftwareAssetService : ISoftwareAssetService
                     });
 
                     addedNodes.Add(zielNode.Id);
-                }
-
-                // Log mũi tên (Edge) kết nối giữa 2 Node
-                var edgeKey = (edge.QuellAssetId, edge.ZielAssetId);
-                if (!addedEdges.Contains(edgeKey))
-                {
-                    report.Edges.Add(new DependencyEdgeDto()
-                    {
-                        QuellAssetId = edge.QuellAssetId,
-                        QuellAssetName = edge.QuellAsset.Bezeichnung,
-                        ZielAssetId = edge.ZielAssetId,
-                        ZielAssetName = edge.ZielAsset.Bezeichnung,
-                    });
-                    addedEdges.Add(edgeKey);
                 }
 
                 // 4. PUSH VÀO STACK AN TOÀN
