@@ -1,3 +1,4 @@
+using System.Reflection;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.DependencyDtos;
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
@@ -31,8 +32,20 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "DreiF.ImpactAnalyzer API",
+        Version = "v1",
+        Description = "System zur Risikoanalyse und Erkennung von zirkulären Schleifen in der Software-Architektur."
+    });
 
+    // Konfiguration zum Einlesen der XML-Kommentare aus der .csproj:
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    options.IncludeXmlComments(xmlPath);
+});
 // -- Add Controllers -- //
 builder.Services.AddControllers();
 var app = builder.Build();

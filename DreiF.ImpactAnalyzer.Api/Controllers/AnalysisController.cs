@@ -1,4 +1,5 @@
 using DreiF.ImpactAnalyzer.Api.Application.DTOs.KritikalitaetDtos;
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Enums;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Responses;
@@ -18,11 +19,30 @@ public class AnalysisController : ApiController
         _softwareAssetService = softwareAssetService;
     }
     /// <summary>
-    /// Xuất báo cáo phân tích ảnh hưởng (Impact Analysis) kèm sơ đồ Mermaid
+    /// Führt eine Auswirkungsanalyse (Impact Analysis) für ein bestimmtes Software-Asset durch.
     /// </summary>
-    /// <param name="id">ID của Asset gốc làm tâm chấn</param>
-    /// <param name="direction">Upstream (Ai gọi nó) hoặc Downstream (Nó gọi ai)</param>
-    /// <param name="strategy">Chiến lược vẽ nhóm (BlastRadius, SystemGroup, Kritikalitaet)</param>
+    /// <remarks>
+    /// Diese Schnittstelle analysiert die Abhängigkeiten eines Assets mithilfe einer optimierten 
+    /// Graph-Engine (Iteratives DFS). Sie berechnet das finanzielle/operative Risiko (Blast Radius) 
+    /// und generiert direkt ein passendes Mermaid.js-Markup für die visuelle Darstellung im Frontend.
+    /// 
+    /// **Hinweis zu den Standardwerten:**
+    /// Wenn keine Parameter für `direction` und `strategy` übergeben werden, wird die Analyse 
+    /// standardmäßig abwärts gerichtet (**Downstream**) ausgeführt und nach dem **Blast Radius** gruppiert.
+    /// </remarks>
+    /// <param name="id">Die eindeutige GUID des Root-Assets (das Epizentrum der Analyse).</param>
+    /// <param name="direction">Die Analyserichtung: 'Downstream' (von welchen Assets hänge ich ab) oder 'Upstream' (welche Assets hängen von mir ab).</param>
+    /// <param name="strategy">Die Gruppierungsstrategie für das Mermaid-Diagramm (z. B. nach Blast Radius, Systemgruppe oder Kritikalität).</param>
+    /// <param name="ct">Das Token zum Abbrechen der asynchronen Operation (CancellationToken).</param>
+    /// <returns>Ein detaillierter Analysebericht (Report) inklusive des berechneten Risikos und des Mermaid-Markups.</returns>
+    /// <response code="200">Die Analyse wurde erfolgreich durchgeführt. Gibt den vollständigen Bericht zurück.</response>
+    /// <response code="400">Die Anfrage ist ungültig (z. B. leere Asset-ID) oder die Systemdaten für den Graph sind aktuell nicht verfügbar.</response>
+    /// <response code="404">Das angeforderte Root-Asset wurde im System nicht gefunden.</response>
+    /// <response code="503">Die Systemdaten für den Abhängigkeitsgraph sind aktuell nicht verfügbar (Datenbank- oder Infrastrukturfehler).</response>
+    [ProducesResponseType(typeof(ImpactAnalysisReportDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)] 
     [HttpGet("impact/{id:guid}")]
     public async Task<IActionResult> GetImpactAnalysisAsync(
         [FromRoute] Guid id,
@@ -38,10 +58,18 @@ public class AnalysisController : ApiController
         return HandleResult(result);
     }
     /// <summary>
-    /// UC3: Quét Radar toàn bộ DB để tìm lỗi kiến trúc (Technical Debt - Circular Dependencies)
+    /// Führt einen systemweiten Radar-Scan durch, um architektonische Schleifen (Circular Dependencies / Technical Debt) zu finden.
     /// </summary>
-    /// <param name="ct">Cancellation Token</param>
-    /// <returns>Danh sách các vòng lặp bị bắt quả tang kèm chi tiết từng cạnh</returns>
+    /// <remarks>
+    /// Dieser Endpunkt analysiert den gesamten Abhängigkeitsgraphen der Datenbank mithilfe eines iterativen DFS-Algorithmus.
+    /// Es liefert für jede gefundene Schleife die betroffenen Kanten, die höchste Kritikalität sowie das zugehörige Mermaid.js-Markup.
+    /// </remarks>
+    /// <param name="ct">Das Token zum Abbrechen der asynchronen Operation (CancellationToken).</param>
+    /// <returns>Ein Architekturaudit-Bericht (Audit Report) mit einer Liste aller identifizierten Zyklen und deren Details.</returns>
+    /// <response code="200">Der Scan wurde erfolgreich ausgeführt. Gibt den Audit-Bericht zurück (auch wenn keine Zyklen gefunden wurden).</response>
+    /// <response code="503">Die Systemdaten für den Graph-Scan sind aktuell nicht verfügbar (Datenbank- oder Infrastrukturfehler).</response>
+    [ProducesResponseType(typeof(ArchitecturalAuditReportDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     [HttpGet("circular")]
     public async Task<IActionResult> AuditArchitecturalLoopsAsync(CancellationToken ct = default)
     {
@@ -51,12 +79,30 @@ public class AnalysisController : ApiController
         // Bọc vỏ ApiResponse (tự bắt lỗi 400/404/500 nếu có)
         return HandleResult(result);
     }
+    
     /// <summary>
-    /// Lấy danh sách Top các hệ thống cốt lõi có bán kính rủi ro lớn nhất (Critical Hubs)
+    /// Ermittelt die kritischsten Kernsysteme (Critical Hubs) mit dem größten Schadensradius (Blast Radius).
     /// </summary>
-    /// <param name="topN">Số lượng Top Hubs muốn lấy (Mặc định: 10)</param>
-    /// <param name="ct">Cancellation Token</param>
+    /// <remarks>
+    /// Dieser Endpunkt führt eine systemweite Risikoanalyse durch, indem er für jedes Asset den Upstream-Pfad traversiert. 
+    /// Dadurch wird berechnet, wie viele Endnutzer (`BlastRadiusUsers`) und übergeordnete Systeme (`ImpactSystemCount`)
+    /// bei einem potenziellen Ausfall dieses Assets direkt oder indirekt mitgerissen würden.
+    /// 
+    /// Die Sortierung der Top-Risiken erfolgt priorisiert nach:
+    /// 1. Höchste Anzahl gefährdeter Nutzer insgesamt.
+    /// 2. Höchste Anzahl betroffener Teilsysteme.
+    /// 3. Interne Kritikalitätsstufe des Assets (Kritisch > Hoch > Mittel > Gering).
+    /// </remarks>
+    /// <param name="topN">Die Anzahl der abzufragenden Top-Risiko-Assets (Standardwert: 10. Werte kleiner-gleich 0 werden automatisch auf 10 gesetzt).</param>
+    /// <param name="ct">Das Token zum Abbrechen der asynchronen Operation (CancellationToken).</param>
+    /// <returns>Eine Liste der kritischsten Infrastrukturknotenpunkte, sortiert nach ihrem globalen Risikopotenzial.</returns>
+    /// <response code="200">Die Risikoanalyse wurde erfolgreich ausgeführt. Gibt die Liste der Critical Hubs zurück.</response>
+    /// <response code="400">Die Anfrage ist ungültig oder fehlerhaft.</response>
+    /// <response code="503">Die Systemdaten für die Risikoanalyse sind aktuell nicht verfügbar (Datenbank- oder Infrastrukturfehler).</response>
     [HttpGet("top-risks")]
+    [ProducesResponseType(typeof(List<CriticalHubDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     [ProducesResponseType(typeof(ApiResponse<List<CriticalHubDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetTopCriticalHubsAsync([FromQuery] int topN = 10, CancellationToken ct = default)
