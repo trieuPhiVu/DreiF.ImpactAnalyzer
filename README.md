@@ -11,18 +11,18 @@
 
 ## 📌 Inhaltsverzeichnis
 
-* [🚀 Hauptfunktionen (Core Features)](#hauptfunktionen-core-features)
-* [🎨 Frontend / UI (In Entwicklung)](#frontend--ui-in-entwicklung)
+* [🚀 Hauptfunktionen (Core Features)](#hauptfunktionen)
+* [🎨 Frontend / UI (In Entwicklung)](#frontend)
 * [📂 Projektstruktur (Solution Layout)](#projektstruktur)
-* [🧠 Kern-Algorithmus & Logik](#kern-algorithmus--logik)
-* [📐 Systemarchitektur & Ablauf](#systemarchitektur--ablauf)
+* [🧠 Kern-Algorithmus & Logik](#algorithmus)
+* [📐 Systemarchitektur & Ablauf](#systemarchitektur)
 * [🛠️ Tech Stack](#tech-stack)
-* [⚙️ Startanleitung (Quick Start)](#startanleitung-quick-start)
-* [🧪 Qualitätssicherung (Testing)](#qualitätssicherung-testing)
+* [⚙️ Startanleitung (Quick Start)](#startanleitung)
+* [🧪 Qualitätssicherung (Testing)](#testing)
 
 ---
 
-## 🚀 Hauptfunktionen (Core Features)
+## <a id="hauptfunktionen"></a>🚀 Hauptfunktionen (Core Features)
 
 - **🧠 Zyklenerkennung (Cycle Prevention):** Echtzeit-Sperre bei der Erstellung von Abhängigkeiten, die zu zirkulären Schleifen führen würden (`CreateDependency` mit integrierter Validierung).
 
@@ -35,13 +35,13 @@
 
 ---
 
-## 🎨 Frontend / UI (In Entwicklung)
+## <a id="frontend"></a>🎨 Frontend / UI (In Entwicklung)
 
 **Hinweis:** Die Backend-Architektur, die Graph-Engine und die API-Endpunkte sind vollständig funktionsfähig und getestet. Die grafische Benutzeroberfläche (Web UI) befindet sich aktuell noch in der Entwicklung. In Kürze wird das System um ein responsives Frontend erweitert, welches auf **Tailwind CSS** basiert und die berechneten Daten über **Mermaid.js** visuell als interaktive Graphen darstellt.
 
 ---
 
-## 📂 Projektstruktur
+## <a id="projektstruktur"></a>📂 Projektstruktur
 
 Um die Komplexität niedrig zu halten, wurde die Architektur als logische Schichtentrennung (Namespaces/Ordner) innerhalb eines einzigen API-Projekts realisiert. Die Schichten greifen strikt von außen nach innen zu:
 
@@ -61,7 +61,7 @@ DreiF.ImpactAnalyzer/
 
 ---
 
-## 🧠 Kern-Algorithmus & Logik
+## <a id="algorithmus"></a>🧠 Kern-Algorithmus & Logik
 
 Das System analysiert Abhängigkeiten effizient durch drei optimierte Mechanismen:
 
@@ -76,7 +76,7 @@ Das System analysiert Abhängigkeiten effizient durch drei optimierte Mechanisme
 
 ---
 
-## 📐 Systemarchitektur & Ablauf
+## <a id="systemarchitektur"></a>📐 Systemarchitektur & Ablauf
 
 Die Systemarchitektur des `DreiF.ImpactAnalyzer` ist darauf ausgelegt, komplexe Graphen-Operationen effizient und wartbar zu verarbeiten. Dabei stehen zwei wesentliche Entwurfsentscheidungen im Fokus:
 
@@ -137,7 +137,7 @@ sequenceDiagram
 
 ---
 
-## 🛠️ Tech Stack
+## <a id="tech-stack"></a>🛠️ Tech Stack
 
 - **Core & Architektur:** .NET 8.0 (ASP.NET Core Web API) | Clean Architecture Prinzipien
 
@@ -152,7 +152,7 @@ sequenceDiagram
 
 ---
 
-## ⚙️ Startanleitung (Quick Start)
+## <a id="startanleitung"></a>⚙️ Startanleitung (Quick Start)
 
 ### ⚡ Setup & Start
 
@@ -178,7 +178,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Ihre-Verbindungsz
 
 ---
 
-## 🧪 Qualitätssicherung (Testing)
+## <a id="testing"></a>🧪 Qualitätssicherung (Testing)
 
 Um die Zuverlässigkeit der Impact-Analyse-Engine (z.B. Erkennung von zirkulären Abhängigkeiten und Diamond-Paths) zu gewährleisten, verfügt das Projekt über eine umfassende xUnit-Testsuite.
 
