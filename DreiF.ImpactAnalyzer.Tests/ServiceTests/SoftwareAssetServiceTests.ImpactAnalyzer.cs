@@ -126,8 +126,9 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
-        result.Value.TotalAffectedNodes.Should().Be(2);
+        result.Value.TotalAffectedNodes.Should().Be(3);
         // -- Phải tìm thấy hai thằng bị ảnh hưởng -- //
+        result.Value.Nodes.Should().Contain(n=>n.AssetId == webtopAsset.Id && n.DepthLevel == 0);
         result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevel == 1);
         result.Value.Nodes.Should().Contain(n => n.AssetId == dmsId && n.DepthLevel == 2);
 
@@ -179,8 +180,9 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
-        result.Value.TotalAffectedNodes.Should().Be(2);
+        result.Value.TotalAffectedNodes.Should().Be(3);
         // -- Phải tìm thấy hai thằng bị ảnh hưởng -- //
+        result.Value.Nodes.Should().Contain(n=>n.AssetId == dmsAsset.Id && n.DepthLevel == 0);
         result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevel == 1);
         result.Value.Nodes.Should().Contain(n => n.AssetId == webtopId && n.DepthLevel == 2);
 
@@ -231,10 +233,11 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
-        result.Value.TotalAffectedNodes.Should().Be(2);
+        result.Value.TotalAffectedNodes.Should().Be(3);
         // -- Phải tìm thấy hai thằng bị ảnh hưởng -- //
-        result.Value.Nodes.Should().Contain(n => n.AssetId == archivId);
-        result.Value.Nodes.Should().Contain(n => n.AssetId == kernId);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == dmsId && n.DepthLevel == 0);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == archivId  && n.DepthLevel == 1);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == kernId && n.DepthLevel == 1);
 
         // -- Phải có 2 mũi tên (Edges) nối tụi nó lại -- //
         result.Value.Edges.Should().HaveCount(2);
@@ -288,14 +291,13 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         // 1. CHỐT CHẶN FLAG: Phải phát hiện được vòng lặp
         result.Value.HasCircularDependency.Should().BeTrue();
 
-        // 2. CHỐT CHẶN NODES: 
-        // mình chỉ tính các node bị ảnh hưởng thực sự (không tính root):
-        result.Value.Nodes.Should().HaveCount(2, "Vì chỉ có Vorlage và Search bị ảnh hưởng từ Kern");
+        // 2. CHỐT CHẶN NODES: Danh sách phải chứa đủ 3 Node (tính cả root ở Level 0) để Mermaid render
+        result.Value.Nodes.Should().HaveCount(3);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == kernId);
         result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId);
         result.Value.Nodes.Should().Contain(n => n.AssetId == searchId);
 
-        // 3. CHỐT CHẶN EDGES (Quan trọng để vẽ đồ thị Mermaid):
-        // Phải có đủ 3 cạnh để vẽ được cái vòng tròn: Kern->Vor, Vor->Search, Search->Kern
+        // 3. CHỐT CHẶN EDGES: SỬA THÀNH 3 cạnh để khép kín vòng lặp trên biểu đồ Mermaid
         result.Value.Edges.Should().HaveCount(3);
         result.Value.Edges.Should().Contain(e => e.QuellAssetId == kernId && e.ZielAssetId == vorlageId);
         result.Value.Edges.Should().Contain(e => e.QuellAssetId == vorlageId && e.ZielAssetId == searchId);
@@ -356,7 +358,8 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         result.Value.HasCircularDependency.Should().BeFalse();
 
         // 1. Kiểm tra Nodes (Phải có 3 thằng khác root: DmsService, AuditService, DMS DB)
-        result.Value.Nodes.Should().HaveCount(3);
+        result.Value.Nodes.Should().HaveCount(4);
+        result.Value.Nodes.Should().Contain(n => n.AssetId == webtopId && n.DepthLevel == 0);
         result.Value.Nodes.Should().Contain(n => n.AssetId == dmsServiceId && n.DepthLevel == 1);
         result.Value.Nodes.Should().Contain(n => n.AssetId == auditServiceId && n.DepthLevel == 1);
         result.Value.Nodes.Should().Contain(n => n.AssetId == dmsAssetId && n.DepthLevel == 2);
@@ -407,7 +410,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
     
         // CHỐT CHẶN: Dù DB có 2 dòng, nhưng danh sách Edges chỉ được phép có 1
         result.Value.Edges.Should().HaveCount(1, "Bởi vì chúng ta đã dùng HashSet<(Guid, Guid)> để chặn trùng");
-        result.Value.Nodes.Should().HaveCount(1);
+        result.Value.Nodes.Should().HaveCount(2);
     }
 
     [Fact]
@@ -436,8 +439,8 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         // -- Assert --
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
-        result.Value.TotalAffectedNodes.Should().Be(0);
-        result.Value.Nodes.Should().BeEmpty();
+        result.Value.TotalAffectedNodes.Should().Be(1);
+        result.Value.Nodes.Should().HaveCount(1);
         result.Value.Edges.Should().BeEmpty();
     }
 }
