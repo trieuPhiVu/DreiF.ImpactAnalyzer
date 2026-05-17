@@ -612,7 +612,7 @@ public class SoftwareAssetService : ISoftwareAssetService
     private void DfsIterativeEngineImpact(Guid quellId, ImpactAnalysisReportDto report,
         ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten, AnalysisDirection direction)
     {
-        // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại]
+        // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại, ]
         var stack = new Stack<(Guid NodeId, int Depth, bool IsFinishing)>();
         var addedNodes = new HashSet<Guid>();
         var addedEdges = new HashSet<(Guid Quell, Guid Ziel)>();
