@@ -166,7 +166,7 @@ dotnet ef database update --project DreiF.ImpactAnalyzer.Api
 dotnet run --project DreiF.ImpactAnalyzer.Api
 ```
 
-_Die API ist anschließend unter `http://localhost:5000` (oder dem in den Properties definierten Port) erreichbar._
+_Die API ist anschließend unter `http://localhost:5165` (oder dem in den Properties definierten Port) erreichbar._
 
 ### 🔒 Datenbank-Konfiguration (Optional)
 
@@ -178,7 +178,14 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Ihre-Verbindungsz
 
 ---
 
-## 🧪 Qualitätssicherung (Testing)
+## 🌐 API-Dokumentation & Testbarkeit
+
+Das System legt großen Wert auf eine einfache Integration und kontinuierliche Testbarkeit (Testability). Hierfür wurde folgender Mechanismus implementiert:
+
+*   **Automatische OpenAPI (Swagger UI):** Durch die nahtlose Integration von XML-Kommentaren direkt über den Controller-Schnittstellen wird die API-Spezifikation vollautomatisch generiert. Nach dem Start des API-Projekts ist die interaktive Dokumentation direkt im Browser aufrufbar:
+    > 🔗 **Swagger UI:** `http://localhost:5165/swagger` (Bietet die Möglichkeit, alle Endpunkte direkt über "Try it out" mit vordefinierten Testdaten zu prüfen).
+
+### 🧪 Qualitätssicherung (Testing)
 
 Um die Zuverlässigkeit der Impact-Analyse-Engine (z.B. Erkennung von zirkulären Abhängigkeiten und Diamond-Paths) zu gewährleisten, verfügt das Projekt über eine umfassende xUnit-Testsuite.
 
