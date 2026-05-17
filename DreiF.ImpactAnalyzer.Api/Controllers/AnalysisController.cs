@@ -1,5 +1,7 @@
+using DreiF.ImpactAnalyzer.Api.Application.DTOs.KritikalitaetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Enums;
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
+using DreiF.ImpactAnalyzer.Api.Application.Responses;
 using DreiF.ImpactAnalyzer.Api.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,6 +47,25 @@ public class AnalysisController : ApiController
     {
         // Kích hoạt máy quét Rada dưới tầng Service
         var result = await _softwareAssetService.AuditArchitecturalLoopsAsync(ct);
+
+        // Bọc vỏ ApiResponse (tự bắt lỗi 400/404/500 nếu có)
+        return HandleResult(result);
+    }
+    /// <summary>
+    /// Lấy danh sách Top các hệ thống cốt lõi có bán kính rủi ro lớn nhất (Critical Hubs)
+    /// </summary>
+    /// <param name="topN">Số lượng Top Hubs muốn lấy (Mặc định: 10)</param>
+    /// <param name="ct">Cancellation Token</param>
+    [HttpGet("top-risks")]
+    [ProducesResponseType(typeof(ApiResponse<List<CriticalHubDto>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetTopCriticalHubsAsync([FromQuery] int topN = 10, CancellationToken ct = default)
+    {
+        // Đảm bảo không ai truyền số âm vô phá hệ thống
+        var safeTopN = topN > 0 ? topN : 10;
+
+        // Kích hoạt máy quét Rada dưới tầng Service
+        var result = await _softwareAssetService.GetCriticalHubsAsync(safeTopN, ct);
 
         // Bọc vỏ ApiResponse (tự bắt lỗi 400/404/500 nếu có)
         return HandleResult(result);
