@@ -331,6 +331,615 @@ public class ImpactAnalyzerDbContext : Microsoft.EntityFrameworkCore.DbContext
         );
         // -- Ép EF Core tự động bỏ qua những thằng IsDeleted = true -- //
         modelBuilder.Entity<SoftwareAsset>().HasQueryFilter(s => !s.IsDeleted);
+        SeedArrchitectureTestData(modelBuilder);
+    }
+
+    private void SeedArrchitectureTestData(ModelBuilder modelBuilder)
+    {
+        var now = DateTime.UtcNow;
+        var a01 = Guid.NewGuid();
+        var a02 = Guid.NewGuid();
+        var a03 = Guid.NewGuid();
+        var a04 = Guid.NewGuid();
+        var a05 = Guid.NewGuid();
+        var a06 = Guid.NewGuid();
+        var a07 = Guid.NewGuid();
+        var a08 = Guid.NewGuid();
+        var a09 = Guid.NewGuid();
+        var a10 = Guid.NewGuid();
+        var a11 = Guid.NewGuid();
+        var a12 = Guid.NewGuid();
+        var a13 = Guid.NewGuid();
+        var a14 = Guid.NewGuid();
+        var a15 = Guid.NewGuid();
+        var a16 = Guid.NewGuid();
+        var a17 = Guid.NewGuid();
+        var a18 = Guid.NewGuid();
+        var a19 = Guid.NewGuid();
+        var a20 = Guid.NewGuid();
+        var a21 = Guid.NewGuid();
+        var a22 = Guid.NewGuid();
+        var a23 = Guid.NewGuid();
+        var a24 = Guid.NewGuid();
+        var a25 = Guid.NewGuid();
+        var a26 = Guid.NewGuid();
+        var a27 = Guid.NewGuid();
+        var a28 = Guid.NewGuid();
+        var a29 = Guid.NewGuid();
+        var a30 = Guid.NewGuid();
+        var a31 = Guid.NewGuid();
+        var a32 = Guid.NewGuid();
+        var a33 = Guid.NewGuid();
+        var a34 = Guid.NewGuid();
+        var a35 = Guid.NewGuid();
+        var a36 = Guid.NewGuid();
+        var a37 = Guid.NewGuid();
+        var a38 = Guid.NewGuid();
+        var a39 = Guid.NewGuid();
+        var a40 = Guid.NewGuid();
+        var a41 = Guid.NewGuid();
+        var a42 = Guid.NewGuid();
+        var a43 = Guid.NewGuid();
+        var a44 = Guid.NewGuid();
+        var a45 = Guid.NewGuid();
+        var a46 = Guid.NewGuid();
+        var a47 = Guid.NewGuid();
+        var a48 = Guid.NewGuid();
+        var a49 = Guid.NewGuid();
+        var a50 = Guid.NewGuid();
+
+        // 1. INSERT 50 ASSETS
+        modelBuilder.Entity<SoftwareAsset>().HasData(
+            // === NHÓM 1: External Gateways & Federal Standards ===
+            new
+            {
+                Id = a01, Bezeichnung = "Gateway.BundID.Auth", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Kritisch, BetroffeneNutzerZahl = 100000, SystemGruppe = "External",
+                TechnischerPfad = "ext/bund-id", Verantwortlicher = "Bund", VerantwortlicherEmail = "info@bund.de",
+                CreatedAt = now, Kundensegment = "Bürger", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a02, Bezeichnung = "Gateway.XBau.Ingress", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Kritisch, BetroffeneNutzerZahl = 50000, SystemGruppe = "External",
+                TechnischerPfad = "ext/xbau-in", Verantwortlicher = "Integration",
+                VerantwortlicherEmail = "int@dreif.de", CreatedAt = now, Kundensegment = "B2B", DokumentationsLink = "",
+                IsDeleted = false
+            },
+            new
+            {
+                Id = a03, Bezeichnung = "Gateway.DIBt.Registry", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 1000, SystemGruppe = "External",
+                TechnischerPfad = "ext/dibt", Verantwortlicher = "Gov", VerantwortlicherEmail = "gov@bund.de",
+                CreatedAt = now, Kundensegment = "System", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a04, Bezeichnung = "External.FitConnect.Router", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 20000, SystemGruppe = "External",
+                TechnischerPfad = "ext/fit-connect", Verantwortlicher = "Router-Team",
+                VerantwortlicherEmail = "router@dreif.de", CreatedAt = now, Kundensegment = "System",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a05, Bezeichnung = "External.DVDV.Service", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 5000, SystemGruppe = "External",
+                TechnischerPfad = "ext/dvdv", Verantwortlicher = "Router-Team",
+                VerantwortlicherEmail = "router@dreif.de", CreatedAt = now, Kundensegment = "System",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a06, Bezeichnung = "Standard.XBau.Baugenehmigung", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Standard", TechnischerPfad = "xsd/baugenehmigung", Verantwortlicher = "Architektur",
+                VerantwortlicherEmail = "arch@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a07, Bezeichnung = "Standard.XBau.Bauvorbescheid", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Standard", TechnischerPfad = "xsd/bauvorbescheid", Verantwortlicher = "Architektur",
+                VerantwortlicherEmail = "arch@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a08, Bezeichnung = "Standard.XBau.Absteckung", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "Standard",
+                TechnischerPfad = "xsd/absteckung", Verantwortlicher = "Architektur",
+                VerantwortlicherEmail = "arch@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a09, Bezeichnung = "Standard.XInneres.Meldedaten", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Standard", TechnischerPfad = "xsd/meldedaten", Verantwortlicher = "Architektur",
+                VerantwortlicherEmail = "arch@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+
+            // === NHÓM 2: Core Engine & Shared Infrastructure ===
+            new
+            {
+                Id = a10, Bezeichnung = "Infrastructure.Shared.DataStore", Typ = AssetTyp.DB,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Kritisch, BetroffeneNutzerZahl = 100000,
+                SystemGruppe = "Infrastructure", TechnischerPfad = "db/shared", Verantwortlicher = "DBA",
+                VerantwortlicherEmail = "dba@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a11, Bezeichnung = "Infrastructure.Persistence.SqlDbContext", Typ = AssetTyp.DB,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Infrastructure", TechnischerPfad = "dll/efcore", Verantwortlicher = "Core",
+                VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a12, Bezeichnung = "Infrastructure.Logging.Serilog", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Infrastructure", TechnischerPfad = "dll/serilog", Verantwortlicher = "Core",
+                VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a13, Bezeichnung = "Infrastructure.Identity.Keycloak", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Kritisch, BetroffeneNutzerZahl = 50000,
+                SystemGruppe = "Infrastructure", TechnischerPfad = "svc/keycloak", Verantwortlicher = "Sec",
+                VerantwortlicherEmail = "sec@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a14, Bezeichnung = "Core.Common.ResultPattern", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0, SystemGruppe = "Core",
+                TechnischerPfad = "dll/result", Verantwortlicher = "Core", VerantwortlicherEmail = "core@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a15, Bezeichnung = "Core.Graph.Engine", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0, SystemGruppe = "Core",
+                TechnischerPfad = "dll/graph", Verantwortlicher = "Core", VerantwortlicherEmail = "core@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a16, Bezeichnung = "Core.Graph.ExplicitStack", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "Core",
+                TechnischerPfad = "dll/stack", Verantwortlicher = "Core", VerantwortlicherEmail = "core@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a17, Bezeichnung = "Core.Graph.DfsTraversal", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "Core",
+                TechnischerPfad = "dll/dfs", Verantwortlicher = "Core", VerantwortlicherEmail = "core@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a18, Bezeichnung = "Core.ValueObjects.BlastRadius", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Core", TechnischerPfad = "dll/blast", Verantwortlicher = "Core",
+                VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a19, Bezeichnung = "Infrastructure.Messaging.RabbitMQ", Typ = AssetTyp.Infrastructure,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Infrastructure", TechnischerPfad = "svc/rabbitmq", Verantwortlicher = "DBA",
+                VerantwortlicherEmail = "dba@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+
+            // === NHÓM 3: Bau-E-Akte Document Management ===
+            new
+            {
+                Id = a20, Bezeichnung = "Dms.Core.BauakteRegistry", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 10000, SystemGruppe = "DMS",
+                TechnischerPfad = "svc/dms/registry", Verantwortlicher = "DMS-Team",
+                VerantwortlicherEmail = "dms@dreif.de", CreatedAt = now, Kundensegment = "Beamte",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a21, Bezeichnung = "Dms.Service.MetadataExtractor", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "DMS", TechnischerPfad = "svc/dms/meta", Verantwortlicher = "DMS-Team",
+                VerantwortlicherEmail = "dms@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a22, Bezeichnung = "Dms.Service.VersionControl", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "DMS",
+                TechnischerPfad = "svc/dms/vc", Verantwortlicher = "DMS-Team", VerantwortlicherEmail = "dms@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a23, Bezeichnung = "Dms.Storage.S3Adapter", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0, SystemGruppe = "DMS",
+                TechnischerPfad = "dll/s3", Verantwortlicher = "DMS-Team", VerantwortlicherEmail = "dms@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a24, Bezeichnung = "Dms.Security.VirusScanner", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0, SystemGruppe = "DMS",
+                TechnischerPfad = "svc/dms/av", Verantwortlicher = "Sec", VerantwortlicherEmail = "sec@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a25, Bezeichnung = "Dms.Parser.PdfAValidator", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "DMS",
+                TechnischerPfad = "svc/dms/pdf", Verantwortlicher = "DMS-Team", VerantwortlicherEmail = "dms@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a26, Bezeichnung = "Dms.Workflow.DigitalSignature", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "DMS", TechnischerPfad = "svc/dms/sign", Verantwortlicher = "Sec",
+                VerantwortlicherEmail = "sec@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a27, Bezeichnung = "Dms.Archiving.LongTermStore", Typ = AssetTyp.DB,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "DMS", TechnischerPfad = "db/archive", Verantwortlicher = "DMS-Team",
+                VerantwortlicherEmail = "dms@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a28, Bezeichnung = "Dms.Audit.LogManager", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "DMS",
+                TechnischerPfad = "svc/dms/audit", Verantwortlicher = "DMS-Team",
+                VerantwortlicherEmail = "dms@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a29, Bezeichnung = "Dms.Notification.EmailHub", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 50000, SystemGruppe = "DMS",
+                TechnischerPfad = "svc/email", Verantwortlicher = "Core", VerantwortlicherEmail = "core@dreif.de",
+                CreatedAt = now, Kundensegment = "Bürger", DokumentationsLink = "", IsDeleted = false
+            },
+
+            // === NHÓM 4: XBau Regulatory Process Workflows ===
+            new
+            {
+                Id = a30, Bezeichnung = "Xbau.App.AntragIngress", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 10000, SystemGruppe = "Workflow",
+                TechnischerPfad = "svc/xbau/antrag", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Bürger",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a31, Bezeichnung = "Xbau.Engine.ValidationRuleSet", Typ = AssetTyp.DLL,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Workflow", TechnischerPfad = "dll/xbau/rules", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a32, Bezeichnung = "Xbau.Service.FlurstueckCheck", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "Workflow",
+                TechnischerPfad = "svc/xbau/flur", Verantwortlicher = "WF-Team", VerantwortlicherEmail = "wf@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a33, Bezeichnung = "Xbau.Service.BaulastenVerzeichnis", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Workflow", TechnischerPfad = "svc/xbau/baulast", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a34, Bezeichnung = "Xbau.Workflow.Denkmalschutz", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0, SystemGruppe = "Workflow",
+                TechnischerPfad = "svc/xbau/denkmal", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a35, Bezeichnung = "Xbau.Workflow.Umweltamt", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0, SystemGruppe = "Workflow",
+                TechnischerPfad = "svc/xbau/umwelt", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a36, Bezeichnung = "Xbau.Workflow.Brandschutz", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0, SystemGruppe = "Workflow",
+                TechnischerPfad = "svc/xbau/brand", Verantwortlicher = "WF-Team", VerantwortlicherEmail = "wf@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a37, Bezeichnung = "Xbau.Decision.Matrix", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0, SystemGruppe = "Workflow",
+                TechnischerPfad = "svc/xbau/matrix", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a38, Bezeichnung = "Xbau.Export.BescheidGenerator", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "Workflow", TechnischerPfad = "svc/xbau/bescheid", Verantwortlicher = "WF-Team",
+                VerantwortlicherEmail = "wf@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a39, Bezeichnung = "Xbau.Archiv.ErlassStore", Typ = AssetTyp.DLL, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0, SystemGruppe = "Workflow",
+                TechnischerPfad = "db/xbau/erlass", Verantwortlicher = "WF-Team", VerantwortlicherEmail = "wf@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+
+            // === NHÓM 5: UI & Assessment Services ===
+            new
+            {
+                Id = a40, Bezeichnung = "Analyzer.Mvc.Dashboard", Typ = AssetTyp.Web, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 50, SystemGruppe = "UI",
+                TechnischerPfad = "web/dashboard", Verantwortlicher = "UI", VerantwortlicherEmail = "ui@dreif.de",
+                CreatedAt = now, Kundensegment = "Admin", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a41, Bezeichnung = "Analyzer.Mvc.GraphVisualizer", Typ = AssetTyp.Web,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 50,
+                SystemGruppe = "UI", TechnischerPfad = "web/graph", Verantwortlicher = "UI",
+                VerantwortlicherEmail = "ui@dreif.de", CreatedAt = now, Kundensegment = "Admin",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a42, Bezeichnung = "Analyzer.Api.DependencyController", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "api/deps", Verantwortlicher = "UI",
+                VerantwortlicherEmail = "ui@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a43, Bezeichnung = "Analyzer.Service.RiskEvaluator", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "svc/risk", Verantwortlicher = "UI",
+                VerantwortlicherEmail = "ui@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a44, Bezeichnung = "Analyzer.Service.BlastRadiusCalculator", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "svc/blast", Verantwortlicher = "UI",
+                VerantwortlicherEmail = "ui@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a45, Bezeichnung = "Analyzer.Export.PdfReporter", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0, SystemGruppe = "UI",
+                TechnischerPfad = "svc/pdf", Verantwortlicher = "UI", VerantwortlicherEmail = "ui@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a46, Bezeichnung = "Analyzer.Security.PolicyEnforcer", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Hoch, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "svc/policy", Verantwortlicher = "Sec",
+                VerantwortlicherEmail = "sec@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a47, Bezeichnung = "Analyzer.Metrics.Collector", Typ = AssetTyp.API, Status = (AssetStatus)1,
+                Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0, SystemGruppe = "UI",
+                TechnischerPfad = "svc/metrics", Verantwortlicher = "Core", VerantwortlicherEmail = "core@dreif.de",
+                CreatedAt = now, Kundensegment = "Internal", DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a48, Bezeichnung = "Analyzer.Telemetry.OpenTelemetry", Typ = AssetTyp.API,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Niedrig, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "svc/otel", Verantwortlicher = "Core",
+                VerantwortlicherEmail = "core@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a49, Bezeichnung = "Analyzer.Worker.BackgroundScanner", Typ = AssetTyp.BatchLauf,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "worker/scanner", Verantwortlicher = "UI",
+                VerantwortlicherEmail = "ui@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            },
+            new
+            {
+                Id = a50, Bezeichnung = "Analyzer.Shared.ConfigRegistry", Typ = AssetTyp.DB,
+                Status = (AssetStatus)1, Kritikalitaet = AssetKritikalitaet.Mittel, BetroffeneNutzerZahl = 0,
+                SystemGruppe = "UI", TechnischerPfad = "db/config", Verantwortlicher = "UI",
+                VerantwortlicherEmail = "ui@dreif.de", CreatedAt = now, Kundensegment = "Internal",
+                DokumentationsLink = "", IsDeleted = false
+            }
+        );
+
+        // 2. INSERT QUAN HỆ (Đồ thị chằng chịt - Mạng lưới Dependency)
+        modelBuilder.Entity<AssetAbhaengigkeit>().HasData(
+            // Xác thực hệ thống
+            new
+            {
+                QuellAssetId = a01, ZielAssetId = a13, Nutzungskontext = "Authentifizierung via Keycloak",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a04, ZielAssetId = a01, Nutzungskontext = "Token validierung", IstKritisch = true,
+                CreatedAt = now, IsDeleted = false
+            },
+
+            // ==========================================
+            // BẪY KIM CƯƠNG (DIAMOND TRAP) CỦA XBAU INGRESS
+            // Ingress (a02) gọi 2 nhánh Baugenehmigung (a06) và Bauvorbescheid (a07)
+            // Cả 2 nhánh hội tụ sập đáy ở Shared DataStore (a10)
+            // ==========================================
+            new
+            {
+                QuellAssetId = a02, ZielAssetId = a06, Nutzungskontext = "Weiterleitung Baugenehmigung (Nhánh trái)",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a02, ZielAssetId = a07, Nutzungskontext = "Weiterleitung Bauvorbescheid (Nhánh phải)",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a06, ZielAssetId = a10, Nutzungskontext = "Speicherung Antragsdaten (Đáy bẫy)",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a07, ZielAssetId = a10, Nutzungskontext = "Abruf Vorbescheiddaten (Đáy bẫy)",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+
+            // Core Engine móc nối
+            new
+            {
+                QuellAssetId = a15, ZielAssetId = a16, Nutzungskontext = "Stack-Verarbeitung ohne Rekursion",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a15, ZielAssetId = a17, Nutzungskontext = "DFS Algorithmus Nutzung", IstKritisch = true,
+                CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a15, ZielAssetId = a11, Nutzungskontext = "Datenbankverbindung via EF Core",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a11, ZielAssetId = a10, Nutzungskontext = "SQL Persistenz", IstKritisch = true,
+                CreatedAt = now, IsDeleted = false
+            },
+
+            // ==========================================
+            // CHUỖI DOMINO SẬP NGUỒN CỦA DMS
+            // Registry(a20) -> Metadata(a21) -> VirusScan(a24) -> PdfA(a25) -> S3(a23) -> EmailHub(a29)
+            // ==========================================
+            new
+            {
+                QuellAssetId = a20, ZielAssetId = a21, Nutzungskontext = "Triggert Metadaten-Extraktion",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a21, ZielAssetId = a24, Nutzungskontext = "Sicherheitsprüfung der Anhänge",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a24, ZielAssetId = a25, Nutzungskontext = "Formatprüfung nach PDF/A Standard",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a25, ZielAssetId = a23, Nutzungskontext = "Ablage in physischem Speicher",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a23, ZielAssetId = a29, Nutzungskontext = "Asynchrone Benachrichtigung bei Erfolg",
+                IstKritisch = false, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a20, ZielAssetId = a19, Nutzungskontext = "Event-Publishing via RabbitMQ",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+
+            // Workflow XBau liên kết
+            new
+            {
+                QuellAssetId = a30, ZielAssetId = a31, Nutzungskontext = "Regelwerksprüfung für Anträge",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a31, ZielAssetId = a32, Nutzungskontext = "Geodaten-Validierung", IstKritisch = true,
+                CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a31, ZielAssetId = a33, Nutzungskontext = "Prüfung auf Baulasten", IstKritisch = false,
+                CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a37, ZielAssetId = a38, Nutzungskontext = "Bescheid-Generierung nach Entscheidung",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a38, ZielAssetId = a39, Nutzungskontext = "Archivierung des Bescheids",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+
+            // Analyzer UI móc ngược xuống Core Graph
+            new
+            {
+                QuellAssetId = a40, ZielAssetId = a42, Nutzungskontext = "Laden der Dashboard-Daten",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a41, ZielAssetId = a42, Nutzungskontext = "Abfrage der Graph-Knoten", IstKritisch = true,
+                CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a42, ZielAssetId = a15, Nutzungskontext = "Aufruf der Graph Engine", IstKritisch = true,
+                CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a43, ZielAssetId = a44, Nutzungskontext = "Berechnung des Blast-Radius",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a44, ZielAssetId = a18, Nutzungskontext = "Nutzung des ValueObjects",
+                IstKritisch = false, CreatedAt = now, IsDeleted = false
+            },
+            new
+            {
+                QuellAssetId = a49, ZielAssetId = a10, Nutzungskontext = "Hintergrund-Scan im DataStore",
+                IstKritisch = true, CreatedAt = now, IsDeleted = false
+            }
+        );
     }
 
     // -- Sử dụng interceptor để tự cập nhật CreateAt and ModifiedAt lúc gọi SaveChange -- //

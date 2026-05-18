@@ -64,129 +64,372 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.HasData(
                         new
                         {
-                            QuellAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
-                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
+                            ZielAssetId = new Guid("a952985e-3780-4487-8f6e-1ccdc24abb85"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Đọc/Ghi dữ liệu hồ sơ chính"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
-                            ZielAssetId = new Guid("1982a3ea-c0e3-4f9b-be31-d2189f50ee0a"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
+                            ZielAssetId = new Guid("a8d80263-3659-4588-8184-3c4c24862d3a"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = false,
                             Nutzungskontext = "Tìm kiếm hồ sơ nhanh qua Elastic"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
-                            ZielAssetId = new Guid("2c57b878-f86a-4565-9109-0fb3c8b9340e"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
+                            ZielAssetId = new Guid("7d0c4037-803c-4c48-88dd-dbc767ead66b"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Validate định dạng Aktenzeichen"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
-                            ZielAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("d061ffcf-40bf-4fc3-92b2-d23fc2241081"),
+                            ZielAssetId = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Chuyển tiếp yêu cầu từ Viện kỹ thuật vào Core"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
-                            ZielAssetId = new Guid("85788665-a78c-4bd5-830d-7b90f8dd0afe"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("d061ffcf-40bf-4fc3-92b2-d23fc2241081"),
+                            ZielAssetId = new Guid("9b7c9eae-437b-4d66-888c-fa5b312c9a55"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Ký số biên bản cấp phép kỹ thuật"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("b2922852-4d8e-4c9e-8c9f-d1e24888e2f2"),
-                            ZielAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("ccac2016-2c23-4595-b4e2-71062a486e61"),
+                            ZielAssetId = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Chuyên viên tra cứu và duyệt hồ sơ"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("b2922852-4d8e-4c9e-8c9f-d1e24888e2f2"),
-                            ZielAssetId = new Guid("61c0b4a6-a679-48ef-a79e-22a8787aa73f"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("ccac2016-2c23-4595-b4e2-71062a486e61"),
+                            ZielAssetId = new Guid("4846ffa7-6aa3-49a0-90c5-96a76491b305"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Xác thực SSO của cơ quan"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("bac3285b-8b3d-4469-9ffa-029f4f2cdb85"),
-                            ZielAssetId = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("f5c13502-5921-4d13-9613-ef3d5ecd305c"),
+                            ZielAssetId = new Guid("d061ffcf-40bf-4fc3-92b2-d23fc2241081"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Cán bộ Viện tải hồ sơ kỹ thuật về xem"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("1dbda4c1-082f-44ab-a821-a83c76561280"),
-                            ZielAssetId = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("448cae81-8cf7-4b58-8a14-cc313d04a0d5"),
+                            ZielAssetId = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Người dân/doanh nghiệp nộp hồ sơ mới"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("8eb53ceb-0085-498b-8d90-52b7a34a76ea"),
-                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("3acd84ff-6371-42f0-bf01-43f949868508"),
+                            ZielAssetId = new Guid("a952985e-3780-4487-8f6e-1ccdc24abb85"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = false,
                             Nutzungskontext = "Lấy file PDF quét chữ và lưu text lại vào DB"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
-                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("99c4ff89-edef-4066-9cda-ae8158de6747"),
+                            ZielAssetId = new Guid("a952985e-3780-4487-8f6e-1ccdc24abb85"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Đọc các hồ sơ đã đóng (geschlossen)"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
-                            ZielAssetId = new Guid("504f700f-428a-4246-8673-c4a10d272bfd"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("99c4ff89-edef-4066-9cda-ae8158de6747"),
+                            ZielAssetId = new Guid("8fc6aeab-d527-4f8d-be52-4a184e4d300a"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Lưu hồ sơ vào kho lưu trữ lạnh 10 năm"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
-                            ZielAssetId = new Guid("85788665-a78c-4bd5-830d-7b90f8dd0afe"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("99c4ff89-edef-4066-9cda-ae8158de6747"),
+                            ZielAssetId = new Guid("9b7c9eae-437b-4d66-888c-fa5b312c9a55"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = true,
                             Nutzungskontext = "Đóng dấu thời gian (Time-stamp) trước khi lưu trữ"
                         },
                         new
                         {
-                            QuellAssetId = new Guid("45aa010e-9097-4623-85ca-fbfcd1f87aee"),
-                            ZielAssetId = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            QuellAssetId = new Guid("8150e861-5e5a-4500-ac6f-e4fa6596229e"),
+                            ZielAssetId = new Guid("a952985e-3780-4487-8f6e-1ccdc24abb85"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             IsDeleted = false,
                             IstKritisch = false,
                             Nutzungskontext = "Trích xuất nhật ký truy cập hồ sơ mật"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("4cdcc08a-c718-4555-b5c4-8567604d353c"),
+                            ZielAssetId = new Guid("d0ada40b-f601-4e46-adbc-0edfab104410"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Authentifizierung via Keycloak"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("e8ae6160-dd40-48c0-b2a5-5cb890d499ad"),
+                            ZielAssetId = new Guid("4cdcc08a-c718-4555-b5c4-8567604d353c"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Token validierung"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("2725022c-c1e6-4bbb-abc7-35c73041c03f"),
+                            ZielAssetId = new Guid("38c78e89-f4e9-4ee1-a74f-989555069821"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Weiterleitung Baugenehmigung (Nhánh trái)"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("2725022c-c1e6-4bbb-abc7-35c73041c03f"),
+                            ZielAssetId = new Guid("3959039a-8c45-4f98-aee3-299b30669e37"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Weiterleitung Bauvorbescheid (Nhánh phải)"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("38c78e89-f4e9-4ee1-a74f-989555069821"),
+                            ZielAssetId = new Guid("cfe7aaab-d1fb-490d-8c60-d8f49b754974"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Speicherung Antragsdaten (Đáy bẫy)"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("3959039a-8c45-4f98-aee3-299b30669e37"),
+                            ZielAssetId = new Guid("cfe7aaab-d1fb-490d-8c60-d8f49b754974"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Abruf Vorbescheiddaten (Đáy bẫy)"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("e180a900-3897-4c36-a1c9-5b594b8c5117"),
+                            ZielAssetId = new Guid("c45d8030-d7d0-46be-be4b-325d692fefc3"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Stack-Verarbeitung ohne Rekursion"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("e180a900-3897-4c36-a1c9-5b594b8c5117"),
+                            ZielAssetId = new Guid("0431d746-42fc-4371-903e-8165cfb52c36"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "DFS Algorithmus Nutzung"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("e180a900-3897-4c36-a1c9-5b594b8c5117"),
+                            ZielAssetId = new Guid("97243e46-c5a5-4dec-bad7-c23d05eb9e71"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Datenbankverbindung via EF Core"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("97243e46-c5a5-4dec-bad7-c23d05eb9e71"),
+                            ZielAssetId = new Guid("cfe7aaab-d1fb-490d-8c60-d8f49b754974"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "SQL Persistenz"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("01fd41e9-f98f-4f47-a279-52dfc3ff1ffd"),
+                            ZielAssetId = new Guid("b75edb44-199f-46a5-95c0-f7dd70da6dee"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Triggert Metadaten-Extraktion"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("b75edb44-199f-46a5-95c0-f7dd70da6dee"),
+                            ZielAssetId = new Guid("b1580994-5afd-4191-981f-ad0261b9eef2"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Sicherheitsprüfung der Anhänge"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("b1580994-5afd-4191-981f-ad0261b9eef2"),
+                            ZielAssetId = new Guid("afec47c5-5a72-464c-bb24-75ce9fabcf95"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Formatprüfung nach PDF/A Standard"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("afec47c5-5a72-464c-bb24-75ce9fabcf95"),
+                            ZielAssetId = new Guid("49dd254d-8905-48d4-88da-566c206e52e3"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Ablage in physischem Speicher"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("49dd254d-8905-48d4-88da-566c206e52e3"),
+                            ZielAssetId = new Guid("4661679f-6708-4d3f-8485-cb955379a111"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = false,
+                            Nutzungskontext = "Asynchrone Benachrichtigung bei Erfolg"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("01fd41e9-f98f-4f47-a279-52dfc3ff1ffd"),
+                            ZielAssetId = new Guid("aa640755-c5b0-42e7-a723-43c35e021913"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Event-Publishing via RabbitMQ"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("44ccde4e-77d9-4b91-aed7-e5b630882115"),
+                            ZielAssetId = new Guid("82dfb62a-67e0-4510-ae3a-bbf123dfe1b0"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Regelwerksprüfung für Anträge"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("82dfb62a-67e0-4510-ae3a-bbf123dfe1b0"),
+                            ZielAssetId = new Guid("693d9392-6fd7-4dec-9c7d-bad9f4f6da19"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Geodaten-Validierung"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("82dfb62a-67e0-4510-ae3a-bbf123dfe1b0"),
+                            ZielAssetId = new Guid("c18b44f7-acd7-4ecc-9706-ecb1e246e21e"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = false,
+                            Nutzungskontext = "Prüfung auf Baulasten"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("68ec167c-a767-48a0-b9b8-2a9d50cb3a77"),
+                            ZielAssetId = new Guid("09f573ba-ac0a-4218-bb2b-1fea1179bc28"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Bescheid-Generierung nach Entscheidung"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("09f573ba-ac0a-4218-bb2b-1fea1179bc28"),
+                            ZielAssetId = new Guid("2ff5e0db-3587-43cb-94c7-fa4fe9951efd"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Archivierung des Bescheids"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("94922ded-a3d7-4348-80eb-3fa4f7594bca"),
+                            ZielAssetId = new Guid("75d2a5ef-82b9-42ea-811c-e88f1278be34"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Laden der Dashboard-Daten"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("ffb0f251-347b-4be6-8eb8-2fbef01d8107"),
+                            ZielAssetId = new Guid("75d2a5ef-82b9-42ea-811c-e88f1278be34"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Abfrage der Graph-Knoten"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("75d2a5ef-82b9-42ea-811c-e88f1278be34"),
+                            ZielAssetId = new Guid("e180a900-3897-4c36-a1c9-5b594b8c5117"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Aufruf der Graph Engine"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("fb0c1f89-e3c9-4d67-88f5-1734d557084c"),
+                            ZielAssetId = new Guid("5436ea61-e06d-4400-80c3-4593ec10c696"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Berechnung des Blast-Radius"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("5436ea61-e06d-4400-80c3-4593ec10c696"),
+                            ZielAssetId = new Guid("844ccbbb-1f3e-426c-8ded-c3aa3bcfda05"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = false,
+                            Nutzungskontext = "Nutzung des ValueObjects"
+                        },
+                        new
+                        {
+                            QuellAssetId = new Guid("88b8c926-a509-4bac-b7bd-93f58cb361f2"),
+                            ZielAssetId = new Guid("cfe7aaab-d1fb-490d-8c60-d8f49b754974"),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            IsDeleted = false,
+                            IstKritisch = true,
+                            Nutzungskontext = "Hintergrund-Scan im DataStore"
                         });
                 });
 
@@ -276,10 +519,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("61c0b4a6-a679-48ef-a79e-22a8787aa73f"),
+                            Id = new Guid("4846ffa7-6aa3-49a0-90c5-96a76491b305"),
                             BetroffeneNutzerZahl = 800,
                             Bezeichnung = "Behörden AD Service",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -293,10 +536,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("e3e232c2-be84-4de4-80d3-d148e4d00a04"),
+                            Id = new Guid("a952985e-3780-4487-8f6e-1ccdc24abb85"),
                             BetroffeneNutzerZahl = 25000,
                             Bezeichnung = "E-Akte Hauptdatenbank",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -310,10 +553,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("504f700f-428a-4246-8673-c4a10d272bfd"),
+                            Id = new Guid("8fc6aeab-d527-4f8d-be52-4a184e4d300a"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Langzeitarchiv (TR-03125)",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -327,10 +570,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("1982a3ea-c0e3-4f9b-be31-d2189f50ee0a"),
+                            Id = new Guid("a8d80263-3659-4588-8184-3c4c24862d3a"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "ElasticSearch Index",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 2,
@@ -344,10 +587,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("9a32ae6b-e910-4a08-b52c-d9d205558fa7"),
+                            Id = new Guid("cc1006a0-bc94-48a4-8f3b-e57b8be8b486"),
                             BetroffeneNutzerZahl = 10000,
                             Bezeichnung = "E-Akte Core REST-API",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -361,10 +604,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("95d98db2-95fb-42bf-b7e2-1acc961886a4"),
+                            Id = new Guid("d061ffcf-40bf-4fc3-92b2-d23fc2241081"),
                             BetroffeneNutzerZahl = 500,
                             Bezeichnung = "Technik-Institut B2B Gateway",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -378,10 +621,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("85788665-a78c-4bd5-830d-7b90f8dd0afe"),
+                            Id = new Guid("9b7c9eae-437b-4d66-888c-fa5b312c9a55"),
                             BetroffeneNutzerZahl = 8000,
                             Bezeichnung = "Digitale Signatur Service",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -395,10 +638,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("2c57b878-f86a-4565-9109-0fb3c8b9340e"),
+                            Id = new Guid("7d0c4037-803c-4c48-88dd-dbc767ead66b"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "DreiF.Aktenzeichen.Parser.dll",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 2,
@@ -412,10 +655,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("b2922852-4d8e-4c9e-8c9f-d1e24888e2f2"),
+                            Id = new Guid("ccac2016-2c23-4595-b4e2-71062a486e61"),
                             BetroffeneNutzerZahl = 800,
                             Bezeichnung = "Sachbearbeiter-Client",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -429,10 +672,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("bac3285b-8b3d-4469-9ffa-029f4f2cdb85"),
+                            Id = new Guid("f5c13502-5921-4d13-9613-ef3d5ecd305c"),
                             BetroffeneNutzerZahl = 500,
                             Bezeichnung = "Instituts-Extranet",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -446,10 +689,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("1dbda4c1-082f-44ab-a821-a83c76561280"),
+                            Id = new Guid("448cae81-8cf7-4b58-8a14-cc313d04a0d5"),
                             BetroffeneNutzerZahl = 25000,
                             Bezeichnung = "Bürger-Antragsportal",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 2,
@@ -463,10 +706,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("8eb53ceb-0085-498b-8d90-52b7a34a76ea"),
+                            Id = new Guid("3acd84ff-6371-42f0-bf01-43f949868508"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Dokumenten-OCR-Worker",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 2,
@@ -480,10 +723,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("a5cb63b1-8c15-496c-bbd1-2e4f01fb7848"),
+                            Id = new Guid("99c4ff89-edef-4066-9cda-ae8158de6747"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Langzeit-Archivierung Job",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 3,
@@ -497,10 +740,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("5665534b-3c18-4207-9668-0e419230aa69"),
+                            Id = new Guid("fd800f8c-bd2c-4586-8445-c03b7380b8c2"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Akten-Status Sync Job",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 2,
@@ -514,10 +757,10 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("45aa010e-9097-4623-85ca-fbfcd1f87aee"),
+                            Id = new Guid("8150e861-5e5a-4500-ac6f-e4fa6596229e"),
                             BetroffeneNutzerZahl = 0,
                             Bezeichnung = "Audit-Log Exporter",
-                            CreatedAt = new DateTime(2026, 5, 9, 13, 41, 56, 52, DateTimeKind.Utc).AddTicks(5670),
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6090),
                             DokumentationsLink = "",
                             IsDeleted = false,
                             Kritikalitaet = 1,
@@ -528,6 +771,856 @@ namespace DreiF.ImpactAnalyzer.Api.Migrations
                             Typ = 5,
                             Verantwortlicher = "IT-Sec",
                             VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("4cdcc08a-c718-4555-b5c4-8567604d353c"),
+                            BetroffeneNutzerZahl = 100000,
+                            Bezeichnung = "Gateway.BundID.Auth",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 4,
+                            Kundensegment = "Bürger",
+                            Status = 1,
+                            SystemGruppe = "External",
+                            TechnischerPfad = "ext/bund-id",
+                            Typ = 2,
+                            Verantwortlicher = "Bund",
+                            VerantwortlicherEmail = "info@bund.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("2725022c-c1e6-4bbb-abc7-35c73041c03f"),
+                            BetroffeneNutzerZahl = 50000,
+                            Bezeichnung = "Gateway.XBau.Ingress",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 4,
+                            Kundensegment = "B2B",
+                            Status = 1,
+                            SystemGruppe = "External",
+                            TechnischerPfad = "ext/xbau-in",
+                            Typ = 2,
+                            Verantwortlicher = "Integration",
+                            VerantwortlicherEmail = "int@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("7894eec6-d8c6-41ef-bfd4-92a29e4170ef"),
+                            BetroffeneNutzerZahl = 1000,
+                            Bezeichnung = "Gateway.DIBt.Registry",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "System",
+                            Status = 1,
+                            SystemGruppe = "External",
+                            TechnischerPfad = "ext/dibt",
+                            Typ = 3,
+                            Verantwortlicher = "Gov",
+                            VerantwortlicherEmail = "gov@bund.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("e8ae6160-dd40-48c0-b2a5-5cb890d499ad"),
+                            BetroffeneNutzerZahl = 20000,
+                            Bezeichnung = "External.FitConnect.Router",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "System",
+                            Status = 1,
+                            SystemGruppe = "External",
+                            TechnischerPfad = "ext/fit-connect",
+                            Typ = 2,
+                            Verantwortlicher = "Router-Team",
+                            VerantwortlicherEmail = "router@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("70b98920-7e21-43a3-8d5d-97139a7f9274"),
+                            BetroffeneNutzerZahl = 5000,
+                            Bezeichnung = "External.DVDV.Service",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "System",
+                            Status = 1,
+                            SystemGruppe = "External",
+                            TechnischerPfad = "ext/dvdv",
+                            Typ = 3,
+                            Verantwortlicher = "Router-Team",
+                            VerantwortlicherEmail = "router@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("38c78e89-f4e9-4ee1-a74f-989555069821"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Standard.XBau.Baugenehmigung",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Standard",
+                            TechnischerPfad = "xsd/baugenehmigung",
+                            Typ = 3,
+                            Verantwortlicher = "Architektur",
+                            VerantwortlicherEmail = "arch@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("3959039a-8c45-4f98-aee3-299b30669e37"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Standard.XBau.Bauvorbescheid",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Standard",
+                            TechnischerPfad = "xsd/bauvorbescheid",
+                            Typ = 3,
+                            Verantwortlicher = "Architektur",
+                            VerantwortlicherEmail = "arch@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("daf6085e-93fc-455f-9b38-4643922e9af0"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Standard.XBau.Absteckung",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Standard",
+                            TechnischerPfad = "xsd/absteckung",
+                            Typ = 3,
+                            Verantwortlicher = "Architektur",
+                            VerantwortlicherEmail = "arch@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("31382126-a2c0-4d69-84b5-751d57fef2de"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Standard.XInneres.Meldedaten",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Standard",
+                            TechnischerPfad = "xsd/meldedaten",
+                            Typ = 3,
+                            Verantwortlicher = "Architektur",
+                            VerantwortlicherEmail = "arch@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("cfe7aaab-d1fb-490d-8c60-d8f49b754974"),
+                            BetroffeneNutzerZahl = 100000,
+                            Bezeichnung = "Infrastructure.Shared.DataStore",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 4,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Infrastructure",
+                            TechnischerPfad = "db/shared",
+                            Typ = 4,
+                            Verantwortlicher = "DBA",
+                            VerantwortlicherEmail = "dba@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("97243e46-c5a5-4dec-bad7-c23d05eb9e71"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Infrastructure.Persistence.SqlDbContext",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Infrastructure",
+                            TechnischerPfad = "dll/efcore",
+                            Typ = 4,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("998dba8c-3ff5-478a-bc63-cc1fa3c8f381"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Infrastructure.Logging.Serilog",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Infrastructure",
+                            TechnischerPfad = "dll/serilog",
+                            Typ = 3,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("d0ada40b-f601-4e46-adbc-0edfab104410"),
+                            BetroffeneNutzerZahl = 50000,
+                            Bezeichnung = "Infrastructure.Identity.Keycloak",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 4,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Infrastructure",
+                            TechnischerPfad = "svc/keycloak",
+                            Typ = 3,
+                            Verantwortlicher = "Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("105f33ae-03a2-4b85-a2bc-4bf8143b4919"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Core.Common.ResultPattern",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Core",
+                            TechnischerPfad = "dll/result",
+                            Typ = 3,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("e180a900-3897-4c36-a1c9-5b594b8c5117"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Core.Graph.Engine",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Core",
+                            TechnischerPfad = "dll/graph",
+                            Typ = 2,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("c45d8030-d7d0-46be-be4b-325d692fefc3"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Core.Graph.ExplicitStack",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Core",
+                            TechnischerPfad = "dll/stack",
+                            Typ = 3,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("0431d746-42fc-4371-903e-8165cfb52c36"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Core.Graph.DfsTraversal",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Core",
+                            TechnischerPfad = "dll/dfs",
+                            Typ = 3,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("844ccbbb-1f3e-426c-8ded-c3aa3bcfda05"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Core.ValueObjects.BlastRadius",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Core",
+                            TechnischerPfad = "dll/blast",
+                            Typ = 3,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("aa640755-c5b0-42e7-a723-43c35e021913"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Infrastructure.Messaging.RabbitMQ",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Infrastructure",
+                            TechnischerPfad = "svc/rabbitmq",
+                            Typ = 7,
+                            Verantwortlicher = "DBA",
+                            VerantwortlicherEmail = "dba@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("01fd41e9-f98f-4f47-a279-52dfc3ff1ffd"),
+                            BetroffeneNutzerZahl = 10000,
+                            Bezeichnung = "Dms.Core.BauakteRegistry",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Beamte",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/registry",
+                            Typ = 3,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("b75edb44-199f-46a5-95c0-f7dd70da6dee"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Service.MetadataExtractor",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/meta",
+                            Typ = 2,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("016814ab-3459-4aed-b5c1-2728b3b763f1"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Service.VersionControl",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/vc",
+                            Typ = 3,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("49dd254d-8905-48d4-88da-566c206e52e3"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Storage.S3Adapter",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "dll/s3",
+                            Typ = 3,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("b1580994-5afd-4191-981f-ad0261b9eef2"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Security.VirusScanner",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/av",
+                            Typ = 2,
+                            Verantwortlicher = "Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("afec47c5-5a72-464c-bb24-75ce9fabcf95"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Parser.PdfAValidator",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/pdf",
+                            Typ = 2,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("3b2ef621-2666-480a-8247-7826de4ae32b"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Workflow.DigitalSignature",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/sign",
+                            Typ = 2,
+                            Verantwortlicher = "Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("6c6e1280-9e5a-44c2-be3e-6608f48649e2"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Archiving.LongTermStore",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "db/archive",
+                            Typ = 4,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("9e0efba5-e72d-4970-aba3-60be43e4e730"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Dms.Audit.LogManager",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/dms/audit",
+                            Typ = 2,
+                            Verantwortlicher = "DMS-Team",
+                            VerantwortlicherEmail = "dms@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("4661679f-6708-4d3f-8485-cb955379a111"),
+                            BetroffeneNutzerZahl = 50000,
+                            Bezeichnung = "Dms.Notification.EmailHub",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Bürger",
+                            Status = 1,
+                            SystemGruppe = "DMS",
+                            TechnischerPfad = "svc/email",
+                            Typ = 2,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("44ccde4e-77d9-4b91-aed7-e5b630882115"),
+                            BetroffeneNutzerZahl = 10000,
+                            Bezeichnung = "Xbau.App.AntragIngress",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Bürger",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/antrag",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("82dfb62a-67e0-4510-ae3a-bbf123dfe1b0"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Engine.ValidationRuleSet",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "dll/xbau/rules",
+                            Typ = 3,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("693d9392-6fd7-4dec-9c7d-bad9f4f6da19"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Service.FlurstueckCheck",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/flur",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("c18b44f7-acd7-4ecc-9706-ecb1e246e21e"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Service.BaulastenVerzeichnis",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/baulast",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("c747b8c0-c335-4d52-ace8-cf56a1012372"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Workflow.Denkmalschutz",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/denkmal",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("ba18af7a-75b7-459b-9aca-df152a52ae93"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Workflow.Umweltamt",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/umwelt",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("827a5e51-40c7-4b77-bb01-7699db3c1e56"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Workflow.Brandschutz",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/brand",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("68ec167c-a767-48a0-b9b8-2a9d50cb3a77"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Decision.Matrix",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/matrix",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("09f573ba-ac0a-4218-bb2b-1fea1179bc28"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Export.BescheidGenerator",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "svc/xbau/bescheid",
+                            Typ = 2,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("2ff5e0db-3587-43cb-94c7-fa4fe9951efd"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Xbau.Archiv.ErlassStore",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "Workflow",
+                            TechnischerPfad = "db/xbau/erlass",
+                            Typ = 3,
+                            Verantwortlicher = "WF-Team",
+                            VerantwortlicherEmail = "wf@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("94922ded-a3d7-4348-80eb-3fa4f7594bca"),
+                            BetroffeneNutzerZahl = 50,
+                            Bezeichnung = "Analyzer.Mvc.Dashboard",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Admin",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "web/dashboard",
+                            Typ = 1,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("ffb0f251-347b-4be6-8eb8-2fbef01d8107"),
+                            BetroffeneNutzerZahl = 50,
+                            Bezeichnung = "Analyzer.Mvc.GraphVisualizer",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Admin",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "web/graph",
+                            Typ = 1,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("75d2a5ef-82b9-42ea-811c-e88f1278be34"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Api.DependencyController",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "api/deps",
+                            Typ = 2,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("fb0c1f89-e3c9-4d67-88f5-1734d557084c"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Service.RiskEvaluator",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "svc/risk",
+                            Typ = 2,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("5436ea61-e06d-4400-80c3-4593ec10c696"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Service.BlastRadiusCalculator",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "svc/blast",
+                            Typ = 2,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("91444b98-89fc-42b4-b9e6-d159820b82db"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Export.PdfReporter",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "svc/pdf",
+                            Typ = 2,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("912fe96e-ebbf-4500-ba94-ae78615adb7b"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Security.PolicyEnforcer",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 3,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "svc/policy",
+                            Typ = 2,
+                            Verantwortlicher = "Sec",
+                            VerantwortlicherEmail = "sec@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("3c4d6f69-4a14-4125-a23b-45d030b036c9"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Metrics.Collector",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "svc/metrics",
+                            Typ = 2,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("aa71ad12-82c7-4de3-aacf-e366ffb0d771"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Telemetry.OpenTelemetry",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 1,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "svc/otel",
+                            Typ = 2,
+                            Verantwortlicher = "Core",
+                            VerantwortlicherEmail = "core@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("88b8c926-a509-4bac-b7bd-93f58cb361f2"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Worker.BackgroundScanner",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "worker/scanner",
+                            Typ = 6,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
+                        },
+                        new
+                        {
+                            Id = new Guid("508f691b-0a4d-4fe4-8c85-84c9dff1fe38"),
+                            BetroffeneNutzerZahl = 0,
+                            Bezeichnung = "Analyzer.Shared.ConfigRegistry",
+                            CreatedAt = new DateTime(2026, 5, 18, 8, 24, 46, 707, DateTimeKind.Utc).AddTicks(6210),
+                            DokumentationsLink = "",
+                            IsDeleted = false,
+                            Kritikalitaet = 2,
+                            Kundensegment = "Internal",
+                            Status = 1,
+                            SystemGruppe = "UI",
+                            TechnischerPfad = "db/config",
+                            Typ = 4,
+                            Verantwortlicher = "UI",
+                            VerantwortlicherEmail = "ui@dreif.de"
                         });
                 });
 
