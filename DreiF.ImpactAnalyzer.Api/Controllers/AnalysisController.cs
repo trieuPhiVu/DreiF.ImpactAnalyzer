@@ -31,7 +31,7 @@ public class AnalysisController : ApiController
     /// standardmäßig abwärts gerichtet (**Downstream**) ausgeführt und nach dem **Blast Radius** gruppiert.
     /// </remarks>
     /// <param name="id">Die eindeutige GUID des Root-Assets (das Epizentrum der Analyse).</param>
-    /// <param name="direction">Die Analyserichtung: 'Downstream' (von welchen Assets hänge ich ab) oder 'Upstream' (welche Assets hängen von mir ab).</param>
+    /// <param name="direction">Die Analyserichtung: 'Downstream' (welche Assets hängen von mir ab) oder 'Upstream' (von welchen Assets hänge ich ab).</param>
     /// <param name="strategy">Die Gruppierungsstrategie für das Mermaid-Diagramm (z. B. nach Blast Radius, Systemgruppe oder Kritikalität).</param>
     /// <param name="ct">Das Token zum Abbrechen der asynchronen Operation (CancellationToken).</param>
     /// <returns>Ein detaillierter Analysebericht (Report) inklusive des berechneten Risikos und des Mermaid-Markups.</returns>
