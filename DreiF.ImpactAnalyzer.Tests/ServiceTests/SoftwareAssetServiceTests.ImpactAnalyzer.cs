@@ -83,7 +83,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
     // -- Happy Path -- //
     // -- Downstream A -> B -> C -- //
     [Fact]
-    public async Task AnalyzerImpact_Downstream_TracesCorrectly()
+    public async Task AnalyzerImpact_Upstream_TracesCorrectly()
     {
         // -- Arrange -- //
         var webtopAsset = new SoftwareAsset(
@@ -121,7 +121,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
@@ -137,19 +137,19 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
     }
 
     [Fact]
-    public async Task AnalyzerImpact_Upstream_TracesCorrectly()
+    public async Task AnalyzerImpact_Downstream_TracesCorrectly()
     {
         // -- Arrange -- //
         var webtopAsset = new SoftwareAsset(
             "Eakte Web-Top", AssetTyp.Web, AssetStatus.Aktiv, AssetKritikalitaet.Kritisch,
             "dms.intern.local", "Storage Team", "storage@dreif.de"
         );
-
+    
         var vorlageAsset = new SoftwareAsset(
             "Vorlageverwaltung", AssetTyp.DLL, AssetStatus.Aktiv, AssetKritikalitaet.Hoch,
             "vorlage.intern.local", "Office Team", "office@dreif.de"
         );
-
+    
         var dmsAsset = new SoftwareAsset(
             "E-Akte DMS", AssetTyp.DB, AssetStatus.Aktiv, AssetKritikalitaet.Kritisch,
             "kern.eakte.local", "Core Team", "core@dreif.de"
@@ -166,17 +166,17 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             new AssetAbhaengigkeit(vorlageId, vorlageAsset, dmsId, dmsAsset, "Vorlage lưu template xuống DMS", false)
         };
         _unitOfWork.Setup(u => u.SoftwareAssetRepository).Returns(_repoMock.Object);
-
+    
         // FIX: Thêm setup tìm DMS Asset (Tâm chấn của Upstream)
         _repoMock.Setup(r => r.GetByIdAsync(dmsId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<SoftwareAsset>.Success(dmsAsset));
-
+    
         _repoMock.Setup(r => r.GetAllDependencyGraphDataAsync(CancellationToken.None))
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
-
+    
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
-
+        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+    
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
         result.Value.HasCircularDependency.Should().BeFalse();
@@ -185,7 +185,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
         result.Value.Nodes.Should().Contain(n=>n.AssetId == dmsAsset.Id && n.DepthLevel == 0);
         result.Value.Nodes.Should().Contain(n => n.AssetId == vorlageId && n.DepthLevel == 1);
         result.Value.Nodes.Should().Contain(n => n.AssetId == webtopId && n.DepthLevel == 2);
-
+    
         // -- Phải có 2 mũi tên (Edges) nối tụi nó lại -- //
         result.Value.Edges.Should().HaveCount(2);
     }
@@ -228,7 +228,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(dmsId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
@@ -283,7 +283,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(kernId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(kernId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
         
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
@@ -351,7 +351,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockExistingDependencies));
 
         // -- Act -- //
-        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(webtopId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert -- //
         result.IsSuccess.Should().BeTrue();
@@ -403,7 +403,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
             .ReturnsAsync(Result<List<AssetAbhaengigkeit>>.Success(mockDependencies));
 
         // -- Act --
-        var result = await _service.ImpactAnalysisAsync(webtopAsset.Id, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+        var result = await _service.ImpactAnalysisAsync(webtopAsset.Id, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert --
         result.IsSuccess.Should().BeTrue();
@@ -434,7 +434,7 @@ public class SoftwareAssetServiceTests_ImpactAnalyzer_Downstream
 
         // -- Act --
         var result =
-            await _service.ImpactAnalysisAsync(rootId, AnalysisDirection.Downstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
+            await _service.ImpactAnalysisAsync(rootId, AnalysisDirection.Upstream, GraphViewStrategy.ByBlastRadius, CancellationToken.None);
 
         // -- Assert --
         result.IsSuccess.Should().BeTrue();

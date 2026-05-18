@@ -250,6 +250,14 @@ public class SoftwareAssetService : ISoftwareAssetService
         return Result.Success();
     }
 
+    /// <summary>
+    /// Führt eine Auswirkungsanalyse (Impact-Analyse) für ein bestimmtes Software-Asset durch.
+    /// Ermittelt ausgehend vom angegebenen Quell-Asset (Epizentrum) alle betroffenen oder beeinflussenden Abhängigkeiten.
+    /// </summary>
+    /// <param name="quellAssetId">Die eindeutige ID des Quell-Assets, das als Ausgangspunkt (Epizentrum) der Analyse dient.</param>
+    /// <param name="direction">Die Analyserichtung (Upstream oder Downstream) zur Ermittlung der Abhängigkeitskette.</param>
+    /// <param name="strategy">Die Strategie zur Darstellung und Generierung des Graph-Layouts (Mermaid-Markup).</param>
+    /// <param name="cancellationToken">Das Token zur Überwachung und Signalisierung einer Beendigungsanforderung für den asynchronen Vorgang.</param>
     public async Task<Result<ImpactAnalysisReportDto>> ImpactAnalysisAsync(Guid quellAssetId,
         AnalysisDirection direction,
         GraphViewStrategy strategy,
@@ -260,7 +268,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             return Result<ImpactAnalysisReportDto>.Failure(AssetErrors.InvalidId);
         }
 
-        // -- Tìm thằng Asset root -- //
+        // -- Das Quell-Asset (Epizentrum) ermitteln -- //
         var assetResult = await _unitOfWork.SoftwareAssetRepository.GetByIdAsync(quellAssetId, cancellationToken);
         if (!assetResult.IsSuccess)
         {
@@ -268,7 +276,7 @@ public class SoftwareAssetService : ISoftwareAssetService
         }
 
         var rootAsset = assetResult.Value;
-        // 1. Hốt data từ Repo
+        // -- Alle Abhängigkeiten in den Arbeitsspeicher (RAM) laden, um sie zu verarbeiten -- //
         var allDependencies =
             await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(cancellationToken);
         if (!allDependencies.IsSuccess)
@@ -276,25 +284,26 @@ public class SoftwareAssetService : ISoftwareAssetService
             return Result<ImpactAnalysisReportDto>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
         }
 
-        // 2. Tạo Lookup (Bản đồ)
+        // -- Erstellt ein Lookup über den Schlüssel, um je nach Analyserichtung (Direction) die betroffenen oder beeinflussenden Assets zu gruppieren -- //
         ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten;
         if (direction == AnalysisDirection.Downstream)
         {
-            assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.QuellAssetId);
+            assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.ZielAssetId);
         }
         else
         {
-            assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.ZielAssetId);
+            assetAbhaengigkeiten = allDependencies.Value.ToLookup(a => a.QuellAssetId);
         }
 
-        // 3. Khởi tạo ReportDto & HashSet
+        // -- ReportDto initialisieren -- //
         var report = new ImpactAnalysisReportDto()
         {
             RootAssetId = quellAssetId,
             AnalysisDirection = direction,
         };
-        // -- Thêm thằng tâm chấn trước khi gọi đệ quy -- //
-        // -- Vì đệ quy chỉ chứa những thằng con -- //
+        
+        // -- Das Epizentrum vor dem rekursiven Aufruf hinzufügen -- //
+        // // -- Da die Rekursion nur die nachfolgenden Knoten (Kinder) beinhaltet -- //
         report.Nodes.Add(new ImpactedNodeDto()
         {
             AssetId = rootAsset.Id,
@@ -309,15 +318,15 @@ public class SoftwareAssetService : ISoftwareAssetService
             VerantwortlicherEmail = rootAsset.VerantwortlicherEmail,
             DepthLevel = 0 // Tâm chấn thì nằm ở Level 0
         });
-        // 4. Gọi hàm đệ quy: RunDfs(rootId, currentDepth, visited, report)
+        // -- Rekursive Funktion aufrufen: RunDfs(rootId, currentDepth, visited, report) -- //
         DfsIterativeEngineImpact(quellAssetId, report, assetAbhaengigkeiten, direction);
 
-        // -- Tính tooán Risk -- //
+        // -- Risiko berechnen -- //
         report.UpdateSummary();
 
-        // -- Sinh ra biểu đồ mermaid -- //
+        // -- Mermaid-Diagramm generieren -- //
         report.MermaidMarkup = MermaidGenerator.GenerateGraph(report, strategy);
-        // 5. Trả về Result.Success(report)
+        // -- Result.Success(report) zurückgeben -- //
         return Result<ImpactAnalysisReportDto>.Success(report);
     }
 
@@ -350,7 +359,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             AnalysisDirection = AnalysisDirection.Downstream
         };
 
-        DfsIterativeEngineImpact(request.ZielAssetId, mockReport, assetAbhaengigkeiten, AnalysisDirection.Downstream);
+        DfsIterativeEngineImpact(request.ZielAssetId, mockReport, assetAbhaengigkeiten, AnalysisDirection.Upstream);
 
         // Nếu trong đám bị ảnh hưởng từ B có chứa A -> vòng lặp
         bool createCircularDependency = mockReport.Nodes.Any(n => n.AssetId == request.QuellAssetId);
@@ -396,10 +405,23 @@ public class SoftwareAssetService : ISoftwareAssetService
         await _unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
     }
-
+    
+    /// <summary>
+    /// Führt ein architektonisches Audit durch, um zyklische Abhängigkeiten (Kreisbezüge) zwischen Software-Assets zu identifizieren.
+    /// </summary>
+    /// <remarks>
+    /// Die Analyse basiert auf einer iterativen Tiefensuche (DFS-Forest-Ansatz), um einen StackOverflow bei tiefen Graphen zu verhindern.
+    /// Erkannte Zyklen werden anhand der beteiligten Asset-IDs normalisiert, sodass Rotationen desselben Kreisbezugs (z. B. A->B->C vs. B->C->A) 
+    /// als Duplikate erkannt und nicht mehrfach im Bericht aufgeführt werden.
+    /// </remarks>
+    /// <param name="ct">Das Token zur Überwachung und Signalisierung einer Beendigungsanforderung für den asynchronen Vorgang.</param>
+    /// <returns>
+    /// Ein <see cref="Result{T}"/> mit dem Typ <see cref="ArchitecturalAuditReportDto"/>, das die Gesamtanzahl der gescannten Knoten 
+    /// sowie detaillierte Informationen zu allen eindeutigen erkannten Zyklen (inklusive Pfadhistorie, betroffenen Kanten und maximaler Kritikalität) enthält.
+    /// </returns>
     public async Task<Result<ArchitecturalAuditReportDto>> AuditArchitecturalLoopsAsync(CancellationToken ct)
     {
-        // -- Kéo dữ liệu lên Ram -- //
+        // -- Lädt alle Assets und Abhängigkeiten in den Arbeitsspeicher (RAM) -- //
         var allAssetsResult = await _unitOfWork.SoftwareAssetRepository.GetAllAsync(ct);
         var allDepsResult = await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(ct);
 
@@ -409,32 +431,35 @@ public class SoftwareAssetService : ISoftwareAssetService
         }
 
         var allAssets = allAssetsResult.Value;
+        
+        // -- Erstellt ein Lookup für ausgehende Abhängigkeiten -- //
         var assetLookup = allDepsResult.Value.ToLookup(d => d.QuellAssetId);
         var assetDic = allAssets.ToDictionary(a => a.Id);
 
         var report = new ArchitecturalAuditReportDto { TotalNodesScanned = allAssets.Count() };
-        // -- Khởi tạo các biến tòoàn cục dùng để lưu vết -- //
+        
+        // -- Globaler Status zur Vermeidung redundanter Scans und doppelter Zyklusberichte -- //
         var globalFinished = new HashSet<Guid>();
         var detectedCycleHashes = new HashSet<string>();
-        // --- BƯỚC 3: Duyệt qua từng Asset trong hệ thống ---
+        
+        // -- Iteration über alle Assets, um isolierte Teilgraphen abzudecken -- //
         foreach (var asset in allAssets)
         {
-            // Nếu đã quét xong 100% ở vòng lặp trước thì bỏ qua
+            // -- Überspringen, wenn das Asset bereits in einem vorherigen DFS-Lauf vollständig geprüft wurde -- //
             if (globalFinished.Contains(asset.Id)) continue;
 
-            // Khởi tạo đồ nghề cho thuật toán DFS
+            // -- Stack-basierte DFS zur Vermeidung von StackOverflowException bei tiefen Graphen -- //
             var stack = new Stack<(Guid NodeId, bool IsFinishing)>();
-            var inProzess = new HashSet<Guid>();
-            var activePath = new List<Guid>();
+            var inProzess = new HashSet<Guid>(); // Aktuell im Rekursionspfad befindliche Knoten 
+            var activePath = new List<Guid>(); // Reihenfolge der Knoten im aktuellen Pfad
             stack.Push((asset.Id, false));
-
-            // --- BƯỚC 4: Bắt đầu vòng lặp duyệt đồ thị ---
+            
             while (stack.Count > 0)
             {
                 var current = stack.Pop();
                 var currentId = current.NodeId;
 
-                // XỬ LÝ RÚT QUÂN: Đã đi hết các nhánh con của Node này
+                // -- BACKTRACKING-PHASE (Rückzug): Alle Kindknoten dieses Assets wurden vollständig exploriert -- //
                 if (current.IsFinishing)
                 {
                     inProzess.Remove(currentId);
@@ -443,45 +468,46 @@ public class SoftwareAssetService : ISoftwareAssetService
                     continue;
                 }
 
-                // Nếu gặp một Node an toàn đã được duyệt từ nhánh khác (Diamond)
+                // -- Vermeidung von Redundanz bei Diamond-Abhängigkeiten -- //
                 if (globalFinished.Contains(currentId)) continue;
 
-                // ĐÁNH DẤU TIẾN QUÂN
+                // -- Markierung als "In Bearbeitung -- //
                 inProzess.Add(currentId);
                 activePath.Add(currentId);
-                // Đẩy lại chính nó vào Stack nhưng đánh dấu cờ IsFinishing = true để xử lý rút quân sau này
+                
+                // -- Schiebt denselben Knoten mit 'IsFinishing = true' erneut auf den Stack, um das spätere Backtracking (Rückzug) zu steuern -- //
                 stack.Push((currentId, true));
                 foreach (var edge in assetLookup[currentId])
                 {
                     var zielNodeId = edge.ZielAssetId;
 
-                    // NẾU BẮT ĐƯỢC VÒNG LẶP RỒI NÈ
+                    // --- ZYKLUS ERKANNT: Kreisbezug im aktiven Pfad identifiziert --- //
                     if (inProzess.Contains(zielNodeId))
                     {
-                        // Cắt lấy đoạn bị lặp từ cuốn sổ activePath
+                        // -- Extrahiert den betroffenen Teilpfad aus der Historie (activePath) -- //
                         var cycleStartIndex = activePath.IndexOf(zielNodeId);
                         var cycleIds = activePath.Skip(cycleStartIndex).ToList();
 
-                        // Tạo mã định danh chống trùng (A->B->C giống B->C->A)
+                        // -- Normalisiert den Hash anhand der beteiligten Asset-IDs, damit Zyklen mit derselben Asset-Gruppe als Duplikat erkannt werden -- //
                         var orderedCycleForHash = cycleIds.OrderBy(id => id).Select(id => id.ToString());
                         var cycleHashKey = string.Join("|", orderedCycleForHash);
 
-                        // Nếu vòng lặp chưa từng xuất hiện
+                        // -- Protokolliert den Zyklus nur, wenn er im aktuellen Audit-Lauf noch nicht erfasst wurde -- //
                         if (detectedCycleHashes.Add(cycleHashKey))
                         {
-                            // Dùng assetDic để lấy tên cực nhanh
+                            // -- Schnelle Namensauflösung über das O(1) assetDic -- //
                             var pathNames = cycleIds.Select(id => assetDic[id].Bezeichnung);
                             var cyclePathStr = string.Join(" -> ", pathNames) +
                                                $" -> {assetDic[zielNodeId].Bezeichnung}";
 
                             var edges = new List<DependencyEdgeDto>();
-
+                            // Rekonstruiert die einzelnen Kanten (Edges) innerhalb des Zyklus
                             for (int i = 0; i < cycleIds.Count; i++)
                             {
                                 var quellId = cycleIds[i];
                                 var zielId = cycleIds[(i + 1) % cycleIds.Count];
 
-                                // Lấy object từ assetDic thay vì xài FirstOrDefault(allAssets)
+                                // -- Holt die konkrete Entität für den Nutzungskontext aus dem lokalen Lookup -- //
                                 var quellAsset = assetDic[quellId];
                                 var zielAsset = assetDic[zielId];
                                 var dependencyEntity =
@@ -513,18 +539,20 @@ public class SoftwareAssetService : ISoftwareAssetService
                             });
                         }
 
-                        continue; // Ghi chép vòng lặp xong thì bỏ qua, không Push vô Stack
+                        continue; // Zyklus abgearbeitet, bricht die weitere Exploration dieses Pfads ab
                     }
 
-                    // Nếu gặp thằng con đã an toàn (Diamond) thì bỏ qua
+                    // -- Überspringen, falls der Kindknoten bereits in einem anderen Ast vollständig verarbeitet wurde (Diamond) -- //
                     if (globalFinished.Contains(zielNodeId)) continue;
 
-                    // Nếu thằng con sạch sẽ 100% -> Cho đứng xếp hàng vô Stack
+                    // -- Knoten ist unberührt -> Für die nächste DFS-Iteration auf den Stack legen -- //
                     stack.Push((zielNodeId, false));
                 }
             }
         }
 
+        // -- Generierung von Mermaid-Markup für die visuelle Darstellung der Audit-Ergebnisse -- //
+        report.TotalCyclesFound = report.DetectedCycles.Count;
         report.TotalCyclesFound = report.DetectedCycles.Count;
         foreach (var cycleDetailsDto in report.DetectedCycles)
         {
@@ -533,10 +561,25 @@ public class SoftwareAssetService : ISoftwareAssetService
 
         return Result<ArchitecturalAuditReportDto>.Success(report);
     }
-
+    
+    /// <summary>
+    /// Identifiziert die kritischsten Knotenpunkte (Critical Hubs) im System basierend auf ihrer Downstream-Auswirkung (Blast Radius).
+    /// </summary>
+    /// <remarks>
+    /// Für jedes Asset wird mittels einer iterativen Tiefensuche (DFS) ermittelt, welche nachgelagerten Systeme und Endbenutzer bei einem 
+    /// potenziellen Ausfall dieses Assets kaskadierend mitleiden würden (Downstream Impact). Die Ergebnisse werden mehrstufig sortiert: 
+    /// primär nach der Anzahl gefährdeter Benutzer (BlastRadiusUsers), sekundär nach der Anzahl betroffener Systeme (ImpactSystemCount) 
+    /// und tertiär nach der inhärenten Kritikalität des Assets.
+    /// </remarks>
+    /// <param name="topN">Die maximale Anzahl der kritischsten Knotenpunkte, die in der Ergebnisliste zurückgegeben werden sollen.</param>
+    /// <param name="ct">Das Token zur Überwachung und Signalisierung einer Beendigungsanforderung für den asynchronen Vorgang.</param>
+    /// <returns>
+    /// Ein <see cref="Result{T}"/>, das eine sortierte Liste der Top-N <see cref="CriticalHubDto"/>s enthält, welche die gefährlichsten 
+    /// Risikofaktoren der Systemarchitektur darstellen.
+    /// </returns>
     public async Task<Result<List<CriticalHubDto>>> GetCriticalHubsAsync(int topN, CancellationToken ct)
     {
-        // -- Kéo hết dữ liệu từ ram -- //
+        // -- Lädt alle Assets und Abhängigkeiten in den Arbeitsspeicher (RAM) -- //
         var allAssetsResult = await _unitOfWork.SoftwareAssetRepository.GetAllAsync(ct);
         var allDependenciesResult = await _unitOfWork.SoftwareAssetRepository.GetAllDependencyGraphDataAsync(ct);
         if (!allDependenciesResult.IsSuccess || !allAssetsResult.IsSuccess)
@@ -544,13 +587,16 @@ public class SoftwareAssetService : ISoftwareAssetService
             return Result<List<CriticalHubDto>>.Failure(AssetAbhaengigkeitenErrors.AnalysisDataUnavailable);
         }
 
+        // -- Erstellt ein Dictionary für den O(1)-Schnellzugriff auf die Assets -- //
         var allAssets = allAssetsResult.Value;
         var assetDic = allAssets.ToDictionary(a => a.Id);
-        // -- Tìm theo hướng upstream -- //
+        
+        // -- Gruppiert nach ZielAssetId, um die Downstream-Abhängigkeiten (Blast Radius / Kaskadeneffekt) zu ermitteln -- //
         var allDependencies = allDependenciesResult.Value.ToLookup(d => d.ZielAssetId);
         long totalGlobalUsers = allAssets.Sum(a => a.BetroffeneNutzerZahl);
         var hubScores = new List<CriticalHubDto>();
-        // -- Chạy DFS đo lường rủi ro cho từng Asset -- //
+        
+        // -- Führt eine iterative DFS (Tiefensuche) durch, um das Risiko für jedes Asset zu analysieren -- //
         foreach (var asset in allAssets)
         {
             var stack = new Stack<Guid>();
@@ -567,7 +613,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                     totalUsersAtRisk += currentAsset.BetroffeneNutzerZahl;
                 }
 
-                // -- Tìm những thằng cấp trên đang phụ thuộc vào curentId này
+                // -- Ermittelt alle nachgelagerten Downstream-Assets (QuellAssets), die von diesem Asset funktionell abhängen -- //
                 var impactedEdges = allDependencies[currentId];
                 foreach (var edge in impactedEdges)
                 {
@@ -579,7 +625,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                 }
             }
 
-            // -- Tính ảnh hưởng toàn cục -- //
+            // -- Berechnet die globale Auswirkung in Prozent -- //
             double globalImpactPercent = totalGlobalUsers > 0
                 ? Math.Round((double)totalUsersAtRisk / totalGlobalUsers * 100, 2)
                 : 0;
@@ -596,15 +642,15 @@ public class SoftwareAssetService : ISoftwareAssetService
             });
         }
 
-        // -- BƯỚC 4: Sắp xếp để tìm ra những "Trùm Cuối" nguy hiểm nhất -- //
+        // -- Identifiziert die kritischsten Knotenpunkte (Critical Hubs) durch mehrstufige Sortierung -- //
         var topRisks = hubScores
-            .OrderByDescending(h => h.BlastRadiusUsers) // Ưu tiên 1: Thằng nào làm chết nhiều user nhất lên đầu
-            .ThenByDescending(h => h.ImpactSystemCount) // Ưu tiên 2: Thằng nào kéo sập nhiều app nhất
+            .OrderByDescending(h => h.BlastRadiusUsers) // Prio 1: Maximale Anzahl potenziell betroffener Endbenutzer
+            .ThenByDescending(h => h.ImpactSystemCount) // // Prio 2: Kaskadeneffekt auf nachgelagerte Systeme
             .ThenByDescending(h =>
                 h.Kritikalitaet == "Kritisch" ? 4 :
                 h.Kritikalitaet == "Hoch" ? 3 :
-                h.Kritikalitaet == "Mittel" ? 2 : 1) // Ưu tiên 3: Độ nghiêm trọng nội tại
-            .Take(topN) // Chỉ lấy top N thằng theo yêu cầu của API
+                h.Kritikalitaet == "Mittel" ? 2 : 1) // Prio 3: Inhärente Kritikalität des Assets
+            .Take(topN) // Limitiert das Ergebnis auf die angeforderte Top-N-Anzahl
             .ToList();
         return Result<List<CriticalHubDto>>.Success(topRisks);
     }
@@ -612,12 +658,14 @@ public class SoftwareAssetService : ISoftwareAssetService
     private void DfsIterativeEngineImpact(Guid quellId, ImpactAnalysisReportDto report,
         ILookup<Guid, AssetAbhaengigkeit> assetAbhaengigkeiten, AnalysisDirection direction)
     {
-        // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại, ]
+        // -- Iterative DFS: Dùng Stack chứa [Id của root, độ sâu hiện tại, và trạng thái isFinishing mô tả backtracking khi dng Stack ]
         var stack = new Stack<(Guid NodeId, int Depth, bool IsFinishing)>();
+        // 2 Hash Set giúp kiểm tra Node và Edge đã từng được add vào chưa, hạn chế tránh add vô tội vạ vào Stack
+        // Hash Set giúp tìm kiếm vs O(1) Time-Komplexity
         var addedNodes = new HashSet<Guid>();
         var addedEdges = new HashSet<(Guid Quell, Guid Ziel)>();
 
-        // -- Hai cái túi quan trọng cho circular và diamond -- //
+        // -- Hai cái túi quan trọng cho 2 trạng thái vòng lặp và kim cương  -- //
         var inProzess = new HashSet<Guid>();
         var inFinished = new HashSet<Guid>();
         // -- Đánh dấu thằng gốc đã biết r -- //
@@ -661,7 +709,7 @@ public class SoftwareAssetService : ISoftwareAssetService
             foreach (var edge in zielEdges)
             {
                 // 1. Xác định đúng Node tiếp theo dựa theo hướng chạy
-                var zielNode = direction == AnalysisDirection.Downstream ? edge.ZielAsset : edge.QuellAsset;
+                var zielNode = direction == AnalysisDirection.Downstream ? edge.QuellAsset : edge.ZielAsset;
 
                 var edgeKey = (edge.QuellAssetId, edge.ZielAssetId);
                 if (!addedEdges.Contains(edgeKey))
