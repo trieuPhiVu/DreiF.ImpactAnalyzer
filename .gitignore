@@ -31,3 +31,10 @@ Thumbs.db
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+
+# --- FRONTEND / NODE.JS (TAILWIND CSS & DAISYUI) ---
+node_modules/
+npm-debug.log
+yarn-error.log
+dist/
+build/
