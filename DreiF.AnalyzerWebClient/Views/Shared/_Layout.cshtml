@@ -1,0 +1,24 @@
+﻿<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreiF - Enterprise Analyzer</title>
+    <!-- File CSS Tailwind đã build của anh -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<!-- ĐÂY LÀ CHỖ GÂY NỀN TRẮNG: Bỏ hết class thừa, chỉ để bg-base-300 thôi -->
+<body class="bg-base-300 text-base-content min-h-screen font-sans">
+
+<!-- Render Body ở đây -->
+<main>
+    @RenderBody()
+</main>
+
+<!-- Mermaid.js -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+</script>
+</body>
+</html>

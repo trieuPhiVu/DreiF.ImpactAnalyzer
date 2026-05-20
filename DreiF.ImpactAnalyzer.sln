@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DreiF.ImpactAnalyzer.Api", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DreiF.ImpactAnalyzer.Tests", "DreiF.ImpactAnalyzer.Tests\DreiF.ImpactAnalyzer.Tests.csproj", "{EFC81486-05EF-49D3-BE77-FED00062536A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DreiF.AnalyzerWebClient", "DreiF.AnalyzerWebClient\DreiF.AnalyzerWebClient.csproj", "{4C5789D4-125A-49FA-B0B9-DA82820E061B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{EFC81486-05EF-49D3-BE77-FED00062536A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EFC81486-05EF-49D3-BE77-FED00062536A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EFC81486-05EF-49D3-BE77-FED00062536A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4C5789D4-125A-49FA-B0B9-DA82820E061B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4C5789D4-125A-49FA-B0B9-DA82820E061B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4C5789D4-125A-49FA-B0B9-DA82820E061B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4C5789D4-125A-49FA-B0B9-DA82820E061B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

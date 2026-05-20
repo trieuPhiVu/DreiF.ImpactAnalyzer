@@ -1,0 +1,9 @@
+/* Import core của Tailwind v4 */
+@import "tailwindcss";
+
+/* Nhúng plugin DaisyUI vô thẳng đây */
+@plugin "daisyui";
+
+/* Trỏ đường dẫn để Tailwind nó biết chỗ vô quét mấy class ông viết trong file View */
+@source "../../Views/**/*.cshtml";
+@source "../../wwwroot/**/*.html";
