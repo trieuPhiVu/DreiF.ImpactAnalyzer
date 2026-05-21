@@ -23,13 +23,35 @@ public class DashboardController : Controller
         GraphViewStrategy strategy,
         CancellationToken ct)
     {
-        var vielModel = new ImpactAnalyzerDashboardViewModel()
+        var viewModel = new ImpactAnalyzerDashboardViewModel()
         {
             AssetId = assetId == Guid.Empty ? string.Empty : assetId.ToString(),
         };
+        var criticalHubs =  _service.GetCriticalHubsAsync(topN: 10, ct);
+        var loopsAudit =  _service.AuditArchitecturalLoopsAsync(ct);
+        await Task.WhenAll(criticalHubs, loopsAudit);
+        var criticalHubsResult = criticalHubs.Result;
+        var loopsAuditResult = loopsAudit.Result;
+        if (criticalHubsResult.IsSuccess)
+        {
+            viewModel.TopRisks = criticalHubsResult.Value;
+        }
+
+        if (loopsAuditResult.IsSuccess)
+        {
+            viewModel.LoopAuditReport = loopsAuditResult.Value;
+        }
         if (assetId == Guid.Empty)
         {
-            return View(vielModel);
+            if (viewModel.HasCriticalAlerts)
+            {
+                viewModel.MermaidMarkup = viewModel.LoopAuditReport.DetectedCycles.FirstOrDefault().ToString();
+            }
+            else
+            {
+                viewModel.MermaidMarkup = "graph TD\n    Clean[\"Keine zirkulären Abhängigkeiten im System gefunden!\"]";
+            }
+            return View(viewModel);
         }
 
         var result = await _service.GetImpactAnalysisAsync(
@@ -47,12 +69,12 @@ public class DashboardController : Controller
             {
                 ViewBag.GlobalError = result.ErrorInfo;
             }
-            return View(vielModel);
+            return View(viewModel);
         }
 
-        vielModel.ImpactReport = result.Value;
-        vielModel.MermaidMarkup = result.Value.MermaidMarkup;
-        return View(vielModel);
+        viewModel.ImpactReport = result.Value;
+        viewModel.MermaidMarkup = result.Value.MermaidMarkup;
+        return View(viewModel);
     }
 
     public IActionResult Privacy()

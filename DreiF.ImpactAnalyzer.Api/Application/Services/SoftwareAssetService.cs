@@ -554,7 +554,6 @@ public class SoftwareAssetService : ISoftwareAssetService
 
         // -- Generierung von Mermaid-Markup für die visuelle Darstellung der Audit-Ergebnisse -- //
         report.TotalCyclesFound = report.DetectedCycles.Count;
-        report.TotalCyclesFound = report.DetectedCycles.Count;
         foreach (var cycleDetailsDto in report.DetectedCycles)
         {
             cycleDetailsDto.MermaidMarkup = MermaidGenerator.GenerateCycleGraph(cycleDetailsDto);

@@ -17,8 +17,141 @@
 
 <!-- Mermaid.js -->
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
 <script>
-    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    // Khởi tạo cấu hình an toàn cho Mermaid
+    mermaid.initialize({ 
+        startOnLoad: false, 
+        theme: 'dark', 
+        securityLevel: 'loose' 
+    });
+
+    let zoomInstance = null;
+
+    // 🎯 HÀM LÕI VÁ LỖI SYNTAX: Xử lý chuỗi sạch trước khi đưa vào Engine
+    async function renderMermaidTopology(rawCode) {
+        const element = document.querySelector(".mermaid");
+        if (!element) return;
+
+        // Xóa sạch khoảng trắng thừa thãi ở 2 đầu chuỗi
+        const cleanCode = rawCode.trim();
+
+        if (!cleanCode || cleanCode === "") {
+            element.innerHTML = "<p class='text-xs text-base-content/40 font-mono p-4'>Keine Diagrammdaten verfügbar.</p>";
+            return;
+        }
+
+        try {
+            // Hủy bộ zoom cũ để tránh xung đột SVG ID mới
+            if (zoomInstance) { 
+                zoomInstance.destroy(); 
+                zoomInstance = null; 
+            }
+
+            // Xóa sạch vùng chứa cũ trước khi nạp đồ họa mới
+            element.innerHTML = "";
+
+            // Thực hiện render thủ công ra mã SVG nguyên khối
+            // Sử dụng một ID tĩnh cố định để svg-pan-zoom dễ chộp lấy
+            const { svg } = await mermaid.render('mermaid-svg-render-area', cleanCode);
+            element.innerHTML = svg;
+
+            const svgElement = document.getElementById('mermaid-svg-render-area');
+            if (svgElement) {
+                svgElement.style.width = '100%';
+                svgElement.style.height = '100%';
+                svgElement.style.minHeight = '400px';
+
+                // Kích hoạt Zoom và Pan kéo thả mượt mà
+                zoomInstance = svgPanZoom('#mermaid-svg-render-area', {
+                    zoomEnabled: true,
+                    controlIconsEnabled: false,
+                    fit: true,
+                    center: true,
+                    minZoom: 0.1,
+                    maxZoom: 10
+                });
+            }
+        } catch (error) {
+            console.error("Mermaid Render-Fehler:", error);
+            
+            // Nếu lỗi cú pháp, hiển thị trực quan đoạn code lỗi lên màn hình để anh dễ kiểm tra
+            element.innerHTML = `
+                <div class='p-4 bg-error/10 text-error font-mono text-[11px] rounded border border-error/20 text-left overflow-auto max-w-full'>
+                    <p class='font-bold mb-1'>❌ Mermaid Syntax-Fehler </p>
+                    <p class='text-[10px] text-base-content/60 mb-2'>Engine konnte den folgenden Code nicht parsen:</p>
+                    <pre class='bg-black/40 p-2 rocunded text-white overflow-x-auto whitespace-pre'>${cleanCode}</pre>
+                </div>`;
+        }
+    }
+
+    // 🎯 HÀM CHUYỂN TAB VÒNG LẶP: Giải mã chính xác chuỗi URL-Safe từ Data Attribute
+    function switchCycleGraph(btnElement) {
+        // Gỡ active của các nút cũ
+        document.querySelectorAll('.cycle-tab-btn').forEach(b => {
+            b.classList.remove('tab-active', 'bg-error', 'text-error-content', 'font-bold');
+        });
+
+        // Kích hoạt style đỏ rực cho Tab hiện tại
+        btnElement.classList.add('tab-active', 'bg-error', 'text-error-content', 'font-bold');
+
+        // Ẩn/Hiện dòng chữ mô tả lộ trình (CyclePath) tương ứng
+        document.querySelectorAll('.cycle-path-description').forEach(desc => desc.classList.add('hidden'));
+        const targetDescId = btnElement.getAttribute('data-path-container');
+        const targetDescElement = document.getElementById(targetDescId);
+        if (targetDescElement) targetDescElement.classList.remove('hidden');
+
+        // Bốc mã Mermaid đã được mã hóa an toàn ra giải mã ngược lại
+        const escapedMermaid = btnElement.getAttribute('data-mermaid');
+        const rawMermaidCode = decodeURIComponent(escapedMermaid);
+        
+        // Đồng bộ lại kho lưu trữ text để nút sao chép (Copy Code) hoạt động chuẩn xác
+        const rawContainer = document.getElementById('rawMermaidCode');
+        if (rawContainer) rawContainer.innerText = rawMermaidCode;
+        
+        // Tiến hành render đồ thị mới
+        renderMermaidTopology(rawMermaidCode);
+    }
+
+    function copyMermaidCode() {
+        const rawContainer = document.getElementById('rawMermaidCode');
+        if (!rawContainer) return;
+        
+        const codeText = rawContainer.innerText.trim();
+        navigator.clipboard.writeText(codeText).then(() => {
+            const btn = document.getElementById('btnCopyText');
+            if (btn) {
+                btn.innerHTML = "✅ Kopiert!";
+                setTimeout(() => { btn.innerHTML = "📋 Copy Code"; }, 2000);
+            }
+        }).catch(err => console.error("Fehler beim Kopieren: ", err));
+    }
+
+    // Tự động kích hoạt đồ thị lượt chạy đầu tiên khi load xong trang
+    // Tự động kích hoạt đồ thị lượt chạy đầu tiên khi load xong trang
+    document.addEventListener("DOMContentLoaded", function() {
+        // 🎯 VÁ LỖI TRỐNG HÌNH: Nếu đang ở chế độ hiển thị vòng lặp (Initial Load)
+        // Tự động bốc luôn mã Mermaid của cái Tab đầu tiên đang được active để nạp và vẽ luôn!
+        const activeTab = document.querySelector('.cycle-tab-btn.tab-active');
+        if (activeTab) {
+            const escapedMermaid = activeTab.getAttribute('data-mermaid');
+            if (escapedMermaid) {
+                const rawMermaidCode = decodeURIComponent(escapedMermaid);
+                const rawContainer = document.getElementById('rawMermaidCode');
+                if (rawContainer) rawContainer.innerText = rawMermaidCode;
+
+                // Vẽ luôn đồ thị vòng lặp số 1 không bắt người dùng phải bấm nữa!
+                renderMermaidTopology(rawMermaidCode);
+                return; // Thoát ra, không chạy đoạn dưới nữa
+            }
+        }
+
+        // Nếu không có tab vòng lặp (đang ở luồng Trace Asset chi tiết) thì bốc từ kho thô ra vẽ bình thường
+        const rawCodeContainer = document.getElementById('rawMermaidCode');
+        if (rawCodeContainer && rawCodeContainer.innerText.trim() !== "") {
+            renderMermaidTopology(rawCodeContainer.innerText);
+        }
+    });
 </script>
 </body>
 </html>
