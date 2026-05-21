@@ -39,7 +39,7 @@
             <!-- 1. Ô nhập Asset ID -->
             <div class="md:col-span-5 w-full">
                 <label class="label pt-0 pb-1">
-                    <span class="text-[10px] font-mono uppercase text-base-content/60 font-bold">Ausgang Asset ID</span>
+                    <span class="text-[10px] font-mono uppercase text-base-content/60 font-bold">Ausgangs-Asset ID</span>
                 </label>
                 <input type="text"
                        name="assetId"
@@ -56,8 +56,8 @@
                 </label>
                 <!-- 🎯 SỬA: Thay value chữ thành số 1 và 2 tương ứng với Enum của anh -->
                 <select name="direction" class="select select-bordered select-sm w-full font-mono text-xs">
-                    <option value="1">Downstream</option>
-                    <option value="2">Upstream</option>
+                    <option value="1">Downstream (Nachgelagert)</option>
+                    <option value="2">Upstream (Vorgelagert)</option>
                 </select>
             </div>
 
@@ -68,7 +68,7 @@
                 </label>
                 <!-- 🎯 SỬA: Map chính xác theo giá trị số thực tế trong Enum của anh -->
                 <select name="strategy" class="select select-bordered select-sm w-full font-mono text-xs">
-                    <option value="1">Blast Radius</option>
+                    <option value="1">Auswirkungsradius</option>
                     <option value="2">System-Gruppe</option>
                     <option value="3">Kritikalität</option>
                 </select>
@@ -80,7 +80,7 @@
                     Analysieren
                 </button>
                 <a href="/" class="btn btn-ghost btn-sm h-8 min-h-8 text-xs font-mono text-base-content/50 border border-base-300">
-                    Reset
+                    Zurücksetzen
                 </a>
             </div>
         </form>
@@ -88,7 +88,7 @@
         @if (ViewBag.ValidationErrors != null)
         {
             <div class="mt-4 p-3 bg-error/10 border border-error/20 rounded">
-                <p class="text-xs font-bold text-error mb-1">Lỗi dữ liệu đầu vào:</p>
+                <p class="text-xs font-bold text-error mb-1">Eingabefehler detektiert:</p>
                 <ul class="text-[10px] text-error font-mono list-disc list-inside">
                     @foreach (var error in ViewBag.ValidationErrors)
                     {
@@ -106,7 +106,7 @@
             <!-- Total Affected Nodes -->
             <div class="bg-base-100 border border-base-200 p-4 flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] font-mono uppercase text-base-content/50">Blast Radius (Total Nodes)</p>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Auswirkungsradius (Gesamte Knoten)</p>
                     <p class="text-2xl font-mono font-bold mt-1 text-primary">@Model.ImpactReport!.TotalAffectedNodes <span class="text-xs font-normal text-base-content/60">Assets</span></p>
                 </div>
                 <div class="text-base-content/30 font-mono text-2xl">⚡</div>
@@ -115,7 +115,7 @@
             <!-- Total Affected Users -->
             <div class="bg-base-100 border border-base-200 p-4 flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] font-mono uppercase text-base-content/50">Total Affected Users</p>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Betroffene Endnutzer (Gesamt)</p>
                     <p class="text-2xl font-mono font-bold mt-1 text-warning">@Model.FormatUserCount(Model.ImpactReport.TotalAffectedUsers) <span class="text-xs font-normal text-base-content/60">Active</span></p>
                 </div>
                 <div class="text-base-content/30 font-mono text-2xl">👥</div>
@@ -124,7 +124,7 @@
             <!-- Max Depth Level -->
             <div class="bg-base-100 border border-base-200 p-4 flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] font-mono uppercase text-base-content/50">Max Dependency Depth</p>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Maximale Abhängigkeitstiefe</p>
                     <p class="text-2xl font-mono font-bold mt-1">F@(Model.ImpactReport.MaxDepthLevel) <span class="text-xs font-normal text-base-content/60">Layers</span></p>
                 </div>
                 <div class="text-base-content/30 font-mono text-2xl">🌲</div>
@@ -144,11 +144,11 @@
                         <span class="@textClass font-bold font-mono text-lg">@risk.ToUpper() RISK</span>
                         @if (Model.ImpactReport.HasCircularDependency)
                         {
-                            <span class="badge badge-warning font-mono text-[9px] h-auto py-1 px-2">CIRCULAR LOOP!</span>
+                            <span class="badge badge-warning font-mono text-[9px] h-auto py-1 px-2">ZIRKULÄRE SCHLEIFE!</span>
                         }
                         else if (Model.ImpactReport.MaxDepthLevel >= 3)
                         {
-                            <span class="badge badge-warning font-mono text-[9px] h-auto py-1 px-2">DEEP CASCADE (F@(Model.ImpactReport.MaxDepthLevel))</span>
+                            <span class="badge badge-warning font-mono text-[9px] h-auto py-1 px-2">TIEFE KASKADE (Ebene @(Model.ImpactReport.MaxDepthLevel))</span>
                         }
                     </div>
                 </div>
@@ -164,8 +164,8 @@
         <div class="lg:col-span-5 space-y-4">
             <div class="bg-base-100 border border-base-200 p-4 h-full flex flex-col">
                 <div class="flex justify-between items-center border-b border-base-200 pb-2 mb-4">
-                    <h3 class="text-xs font-mono font-bold uppercase text-base-content/70">Downstream Impact Chain</h3>
-                    <span class="text-[10px] font-mono text-base-content/40">Sorted by DepthLevel</span>
+                    <h3 class="text-xs font-mono font-bold uppercase text-base-content/70">Nachgelagerte Kaskadenkette</h3>
+                    <span class="text-[10px] font-mono text-base-content/40">Sortiert nach Ebene</span>
                 </div>
 
                 <div class="space-y-2 max-h-[550px] overflow-y-auto pr-2 flex-1">
@@ -181,7 +181,7 @@
                                     <div class="space-y-1">
                                         <div class="flex items-center gap-2">
                                             <span class="text-[9px] font-mono @bgLevelClass px-1 py-0.5 font-bold tracking-wider rounded">
-                                                DEPD_F@(node.DepthLevel)
+                                                EBENE_E@(node.DepthLevel)
                                             </span>
                                             <h4 class="font-mono text-xs font-bold text-cyan-400">@node.AssetName</h4>
                                         </div>
@@ -214,7 +214,7 @@
                     else
                     {
                         <div class="flex flex-col items-center justify-center h-full text-center p-8 text-base-content/40 font-mono text-xs">
-                            <span>🔍 Trống dữ liệu. Vui lòng nhập Asset ID ở thanh tìm kiếm để phân tích vết dầu loang.</span>
+                            <span>🔍 Keine Daten verfügbar. Bitte geben Sie eine gültige Asset-ID in die Suchleiste ein, um die Kaskadenanalyse zu starten.</span>
                         </div>
                     }
                 </div>
@@ -226,11 +226,11 @@
             <div class="bg-base-100 border border-base-200 p-4 flex flex-col flex-1 min-h-[550px]">
                 <div class="flex justify-between items-center border-b border-base-200 pb-2 mb-4">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-xs font-mono font-bold uppercase text-base-content/70">Impact Topology Visualizer</h3>
-                        <span class="badge badge-success font-mono text-[9px] py-1 h-auto">LIVE MODE</span>
+                        <h3 class="text-xs font-mono font-bold uppercase text-base-content/70">Visualisierung der Impact-Topologie</h3>
+                        <span class="badge badge-success font-mono text-[9px] py-1 h-auto">LIVE-MODUS</span>
                     </div>
                     <button id="btnCopyText" onclick="copyMermaidCode()" class="btn btn-xs btn-neutral border border-base-300 font-mono text-[10px] h-6 min-h-6">
-                        📋 Copy Code
+                        📋 Code kopieren
                     </button>
                 </div>
 
@@ -291,22 +291,22 @@
         <!-- Header & Audit Status -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-base-200 pb-4 mb-4 gap-4">
             <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider">Architectural Health & Critical Hubs</h3>
-                <p class="text-xs text-base-content/50 font-mono">Global vulnerability assessment based on system connectivity matrix.</p>
+                <h3 class="text-sm font-bold uppercase tracking-wider">Systemintegrität & Kritische Knotenpunkte (Hubs)</h3>
+                <p class="text-xs text-base-content/50 font-mono">Globale Sicherheitsbewertung basierend auf der System-Konnektivitätsmatrix.</p>
             </div>
             
             @if (Model.LoopAuditReport != null && Model.HasCriticalAlerts)
             {
                 <div class="alert alert-error bg-error/20 border border-error/50 py-2 px-4 w-auto text-xs font-mono flex items-center gap-2 text-white shadow-lg animate-pulse">
                     <span class="text-white">⚠️</span>
-                    <span class="text-white"><strong>Audit Alert:</strong> @Model.LoopAuditReport.TotalCyclesFound Architectural Cycles (Circular Dependencies) detected!</span>
+                    <span class="text-white"><strong>Audit-Warnung:</strong> @Model.LoopAuditReport.TotalCyclesFound zirkuläre Abhängigkeiten (Architektur-Schleifen) erkannt!</span>
                 </div>
             }
             else
             {
                 <div class="alert alert-success bg-success/20 border border-success/50 py-2 px-4 w-auto text-xs font-mono flex items-center gap-2 text-white shadow-lg">
                     <span class="text-white">✅</span>
-                    <span class="text-white"><strong>Architecture Clean:</strong> No circular dependencies detected.</span>
+                    <span class="text-white"><strong>Architektur integer:</strong> Keine zirkulären Abhängigkeiten identifiziert.</span>
                 </div>
             }
         </div>
@@ -316,12 +316,12 @@
             <table class="table table-sm font-mono text-xs w-full border border-base-200">
                 <thead>
                     <tr class="bg-base-200 text-base-content/70">
-                        <th class="py-3">Asset Identity</th>
-                        <th>Type</th>
-                        <th>Criticality</th>
-                        <th>Blast Radius Users</th>
-                        <th>Global System Impact</th>
-                        <th class="text-right">Action</th>
+                        <th class="py-3">Asset-Identität</th>
+                        <th>Typ</th>
+                        <th>Kritikalität</th>
+                        <th>Nutzer im Auswirkungsradius</th>
+                        <th>Globale Systemauswirkung</th>
+                        <th class="text-right">Aktion</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-base-200">
