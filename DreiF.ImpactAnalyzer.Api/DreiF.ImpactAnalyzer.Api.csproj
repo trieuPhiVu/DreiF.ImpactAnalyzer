@@ -30,4 +30,8 @@
       <Folder Include="Infrastructure\Caching\" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\DreiF.Shared\DreiF.Shared.csproj" />
+    </ItemGroup>
+
 </Project>

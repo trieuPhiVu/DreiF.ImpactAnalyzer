@@ -1,4 +1,3 @@
-using DreiF.ImpactAnalyzer.Api.Domain.Entities;
 using DreiF.ImpactAnalyzer.Api.Domain.Enums;
 
 namespace DreiF.ImpactAnalyzer.Api.Application.DTOs.ReportDtos;
