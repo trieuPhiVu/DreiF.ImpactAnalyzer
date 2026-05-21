@@ -10,6 +10,7 @@ using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
 using DreiF.ImpactAnalyzer.Api.Domain.Enums;
 using DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
+using DreiF.Shared.Results;
 using FluentValidation;
 
 namespace DreiF.ImpactAnalyzer.Api.Application.Services;
@@ -670,8 +671,8 @@ public class SoftwareAssetService : ISoftwareAssetService
         var inFinished = new HashSet<Guid>();
         // -- Đánh dấu thằng gốc đã biết r -- //
         addedNodes.Add(quellId);
-        // -- Bỏ thằng Root vô Stack với Depth = 1 -- //
-        stack.Push((quellId, 1, false));
+        // -- Bỏ thằng Root vô Stack với Depth = 0 -- //
+        stack.Push((quellId, 0, false));
         while (stack.Count > 0)
         {
             // -- lấy thằng trên cùng ra xử lý -- //
@@ -743,7 +744,7 @@ public class SoftwareAssetService : ISoftwareAssetService
                         AssetId = zielNode.Id,
                         AssetName = zielNode.Bezeichnung,
                         BetroffeneNutzerZahl = zielNode.BetroffeneNutzerZahl,
-                        DepthLevel = currentDepth, // Lấy độ sâu hiện tại để log
+                        DepthLevel = currentDepth + 1, // Lấy độ sâu hiện tại để log
                         Kritikalitaet = zielNode.Kritikalitaet.ToString(),
                         Kundensegment = zielNode.Kundensegment,
                         Status = zielNode.Status.ToString(),

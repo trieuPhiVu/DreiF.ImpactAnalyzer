@@ -1,0 +1,366 @@
+﻿@{
+    ViewData["Title"] = "DreiF - Architektur Analyse";
+}
+@model ImpactAnalyzerDashboardViewModel
+<!-- Top Navigation Bar (Đã sửa lỗi chồng lấp và tràn lề) -->
+<div class="navbar bg-base-100 border-b border-base-200 sticky top-0 z-50 px-4 md:px-6 justify-between shadow-md">
+
+    <!-- Cụm Logo & Tiêu đề bên trái -->
+    <div class="flex items-center gap-3">
+        <!-- Logo box được ép chặt gọn gàng, không bị lòi ra ngoài -->
+        <span
+            class="p-1.5 bg-neutral text-base-content border border-base-300 font-mono text-xs font-bold tracking-wider select-none">
+            DreiF-IT
+        </span>
+        <div class="leading-none">
+            <h1 class="text-xs font-bold tracking-wider uppercase text-base-content/90">
+                Architektur- und Impact-Analysesystem
+            </h1>
+            <p class="text-[9px] text-base-content/40 font-mono mt-0.5">
+                Internes Tool v1.0
+            </p>
+        </div>
+    </div>
+
+    <!-- Cụm thông tin hệ thống bên phải -->
+    <div class="hidden sm:flex items-center gap-4 text-[10px] font-mono text-base-content/60">
+        <div>Letzter Scan: <span class="text-primary font-bold">21.05.2026</span></div>
+        <div class="flex items-center gap-1.5 bg-base-200 px-2 py-1 border border-base-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span class="text-[9px]">API ONLINE</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- Main Wrapper -->
+<div class="p-6 max-w-[1600px] mx-auto space-y-6">
+    <!-- SEARCH BAR WORKSPACE -->
+    <!-- SEARCH BAR WORKSPACE WITH FILTERS -->
+    <div class="bg-base-100 border border-base-200 p-4">
+        <form method="get" action="/" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+
+            <!-- 1. Ô nhập Asset ID (Chiếm 5 cột) -->
+            <div class="md:col-span-5 w-full">
+                <label class="label pt-0 pb-1">
+                    <span class="text-[10px] font-mono uppercase text-base-content/60 font-bold">Ausgang Asset ID</span>
+                </label>
+                <input type="text"
+                       name="assetId"
+                       value="@Model.AssetId"
+                       placeholder="e.g. 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                       class="input input-bordered input-sm w-full font-mono text-xs"
+                       required/>
+            </div>
+
+            <!-- 2. Bộ lọc Direction (Chiếm 3 cột) -->
+            <div class="md:col-span-3 w-full">
+                <label class="label pt-0 pb-1">
+                    <span class="text-[10px] font-mono uppercase text-base-content/60 font-bold">Analyse-Richtung</span>
+                </label>
+                <select name="direction" class="select select-bordered select-sm w-full font-mono text-xs">
+                    <option value="Downstream">Downstream </option>
+                    <option value="Upstream">Upstream </option>
+                </select>
+            </div>
+
+            <!-- 3. Bộ lọc Strategy (Chiếm 2 cột) -->
+            <div class="md:col-span-2 w-full">
+                <label class="label pt-0 pb-1">
+                    <span class="text-[10px] font-mono uppercase text-base-content/60 font-bold">Strategie</span>
+                </label>
+                <select name="strategy" class="select select-bordered select-sm w-full font-mono text-xs">
+                    <option value="ByBlastRadius">Blast Radius</option>
+                    <option value="ByCriticality">Kritikalität</option>
+                </select>
+            </div>
+
+            <!-- 4. Cụm nút bấm (Chiếm 2 cột) -->
+            <div class="md:col-span-2 flex gap-2 w-full">
+                <button type="submit" class="btn btn-primary btn-sm flex-1 h-8 min-h-8 text-xs font-mono">
+                    Analysieren
+                </button>
+                <a href="/"
+                   class="btn btn-ghost btn-sm h-8 min-h-8 text-xs font-mono text-base-content/50 border border-base-300">
+                    Reset
+                </a>
+            </div>
+        </form>
+
+        <!-- Khu vực hiển thị lỗi giữ nguyên -->
+        @if (ViewBag.ValidationErrors != null)
+        {
+            <div class="mt-4 p-3 bg-error/10 border border-error/20 rounded">
+                <p class="text-xs font-bold text-error mb-1">Lỗi dữ liệu đầu vào:</p>
+                <ul class="text-[10px] text-error font-mono list-disc list-inside">
+                    @foreach (var error in ViewBag.ValidationErrors)
+                    {
+                        <li>@error.Code - @error.Message</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+    <!-- Phần này sẽ chứa các View chức năng bên dưới -->
+    <!-- METRICS BAR (Gom nhóm từ ImpactAnalysisReportDto) -->
+    @if (Model.HasData)
+    {
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Total Affected Nodes -->
+            <div class="bg-base-100 border border-base-200 p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Blast Radius (Total Nodes)</p>
+                    <p class="text-2xl font-mono font-bold mt-1 text-primary">@Model.ImpactReport.TotalAffectedNodes
+                        <span
+                            class="text-xs font-normal text-base-content/60">Assets</span></p>
+                </div>
+                <div class="text-base-content/30 font-mono text-2xl">⚡</div>
+            </div>
+
+            <!-- Total Affected Users -->
+            <div class="bg-base-100 border border-base-200 p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Total Affected Users</p>
+                    <p class="text-2xl font-mono font-bold mt-1 text-warning">@Model.FormatUserCount(Model.ImpactReport.TotalAffectedUsers)
+                        <span
+                            class="text-xs font-normal text-base-content/60">Active</span></p>
+                </div>
+                <div class="text-base-content/30 font-mono text-2xl">👥</div>
+            </div>
+
+            <!-- Max Depth Level -->
+            <div class="bg-base-100 border border-base-200 p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Max Dependency Depth</p>
+                    <p class="text-2xl font-mono font-bold mt-1">F@(Model.ImpactReport.MaxDepthLevel)
+                        <span
+                            class="text-xs font-normal text-base-content/60">Layers</span>
+                    </p>
+                </div>
+                <div class="text-base-content/30 font-mono text-2xl">🌲</div>
+            </div>
+
+            @{
+                // -- trích xuất biến rủi ro để tính toán màu sắc -- //
+                var risk = Model.ImpactReport.RiskLevel;
+
+                // -- đổi màu viền thẻ -- //
+                var borderClass = risk == "Kritisch" ? "border-l-error" :
+                    risk == "Hoch" ? "border-l-warning" :
+                    risk == "Mittel" ? "border-l-info" : "border-l-success";
+
+                // -- Đổi màu chữ -- //
+                var textClass = risk == "Kritisch" ? "text-error" :
+                    risk == "Hoch" ? "text-warning" :
+                    risk == "Mittel" ? "text-info" : "text-success";
+
+                // -- Đổi Icon cho ngầu -- //
+                var icon = risk == "Kritisch" ? "🚨" :
+                    risk == "Hoch" ? "⚠️" :
+                    risk == "Mittel" ? "⚡" : "✅";
+            }
+            <!-- Risk Level & Loop Detection -->
+            <div
+                class="bg-base-100 border border-base-200 p-4 flex items-center justify-between border-l-4 @borderClass">
+                <div>
+                    <p class="text-[10px] font-mono uppercase text-base-content/50">Systemic Risk Assessment</p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <!-- Thay text-error thành @textClass -->
+                        <span class="@textClass font-bold font-mono text-lg">@risk.ToUpper() RISK</span>
+
+                        @if (Model.ImpactReport.HasCircularDependency)
+                        {
+                            <span
+                                class="badge badge-warning font-mono text-[9px] h-auto py-1 px-2">CIRCULAR LOOP!</span>
+                        }
+                        else if (Model.ImpactReport.MaxDepthLevel >= 3)
+                        {
+                            <span class="badge badge-warning font-mono text-[9px] h-auto py-1 px-2">
+                                DEEP CASCADE (@($"F{Model.ImpactReport.MaxDepthLevel}"))
+                            </span>
+                        }
+                    </div>
+                </div>
+                <!-- Thay text-error thành @textClass để cái Icon nó cũng đổi màu đồng bộ -->
+                <div class="@textClass font-mono text-xl">@icon</div>
+            </div>
+        </div>
+        <!-- TWO-COLUMN WORKSPACE -->
+        <!-- TWO-COLUMN WORKSPACE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT COLUMN: Cascaded Dependency Chain (2/5 width) -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="bg-base-100 border border-base-200 p-4">
+                    <div class="flex justify-between items-center border-b border-base-200 pb-2 mb-4">
+                        <h3 class="text-xs font-mono font-bold uppercase text-base-content/70">Downstream Impact
+                            Chain</h3>
+                        <span class="text-[10px] font-mono text-base-content/40">Sorted by DepthLevel</span>
+                    </div>
+
+                    <!-- Loop qua danh sách Nodes (ImpactedNodeDto) -->
+                    <div class="space-y-2 max-h-[550px] overflow-y-auto pr-2">
+
+                        <!-- 📍 EM DÁN ĐOẠN CODE CHUẨN ĐỨC VÀO ĐÂY ĐỂ LÀM NODE GỐC (F0) -->
+
+                        @foreach (var node in Model.ImpactReport.Nodes.OrderBy(n => n.DepthLevel))
+                        {
+                            // Tự động set màu cho mức độ Kritikalitaet của từng cục Node
+                            var nodeKritClass = node.Kritikalitaet == "Kritisch" ? "text-error" :
+                                node.Kritikalitaet == "Hoch" ? "text-warning" :
+                                node.Kritikalitaet == "Mittel" ? "text-info" : "text-success";
+
+                            // Đánh dấu màu cho Depth Level (Tâm chấn F0 cho màu đỏ, dính đạn F1 màu cam...)
+                            var bgLevelClass = node.DepthLevel == 1 ? "bg-error text-error-content" :
+                                node.DepthLevel == 2 ? "bg-warning text-warning-content" : "bg-neutral text-base-content";
+                            <div
+                                class="bg-base-200 border border-base-300 p-3 relative hover:border-base-content/20 transition-all">
+                                <div class="flex justify-between items-start">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <span
+                                                class="text-[9px] font-mono @bgLevelClass px-1 py-0.5 font-bold tracking-wider">
+                                                DEPD_F@(node.DepthLevel)
+                                            </span>
+                                            <h4 class="font-mono text-xs font-bold text-cyan-400">@node.AssetName</h4>
+                                        </div>
+                                        <p class="text-[10px] text-base-content/50 font-mono">
+                                            Gruppe: <span class="text-base-content/80">@node.SystemGruppe</span> |
+                                            Kritikalität: <span
+                                                              class="text-error font-bold">@node.Kritikalitaet</span>
+                                            |
+                                            Status: <span class="text-base-content/80">@node.Status</span>
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="text-xs font-mono font-bold @node bg-base-100 px-2 py-1 border border-base-300">
+                                        @Model.FormatUserCount(node.BetroffeneNutzerZahl) Nutzer
+                                    </span>
+                                </div>
+                                <div
+                                    class="flex items-center gap-2 mt-3 pt-2 border-t border-base-300/60 text-[10px]">
+                                    <span
+                                        class="text-base-content/40 font-mono uppercase tracking-wider text-[9px]">Verantwortlich:</span>
+                                    <span
+                                        class="font-mono bg-base-300 px-1.5 py-0.5 text-base-content/90 font-semibold">@node.Verantwortlicher</span>
+
+                                    <!-- Nút gửi email tự động điền sẵn tiêu đề cảnh báo chứa tên Asset -->
+                                    @if (!string.IsNullOrEmpty(node.VerantwortlicherEmail))
+                                    {
+                                        <a href="mailto:@node.VerantwortlicherEmail?subject=[Architektur-Warnung] Kritischer Impact - @node.AssetName"
+                                           class="btn btn-xs btn-error btn-outline font-sans ml-auto text-[9px] h-5 min-h-5 px-2">
+                                            📧 Kontaktieren
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <!-- RIGHT COLUMN: Visual Topology Graph (Chiếm 7 cột - Đã mở khóa và gán data động) -->
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="bg-base-100 border border-base-200 p-4 flex flex-col flex-1 min-h-[500px]">
+                    <div class="flex justify-between items-center border-b border-base-200 pb-2 mb-4">
+                        <h3 class="text-xs font-mono font-bold uppercase text-base-content/70">Impact Topology Visualizer</h3>
+                        <span class="badge badge-neutral font-mono text-[10px] py-2">Mermaid Engine</span>
+                    </div>
+
+                    <!-- Vùng vẽ đồ thị nền lưới Grid cao cấp -->
+                    <div class="flex-1 bg-neutral rounded border border-base-300 flex items-center justify-center p-4 overflow-auto min-h-[400px]"
+                         style="background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 0); background-size: 24px 24px;">
+
+                        <!-- Thẻ chứa mã Mermaid lấy chuỗi String đúc sẵn từ Backend -->
+                        <pre class="mermaid text-center text-xs">
+                    @Html.Raw(Model.MermaidMarkup)
+                </pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<!-- SYSTEM ARCHITECTURE AUDIT & RISK ANALYSIS (Phần bảng phân tích rủi ro) -->
+<div class="grid grid-cols-1 gap-6 pt-4">
+    <div class="bg-base-100 border border-base-200 p-4">
+
+        <!-- Header & Audit Status -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-base-200 pb-4 mb-4 gap-4">
+            <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider">Architectural Health & Critical Hubs</h3>
+                <p class="text-xs text-base-content/50 font-mono">Global vulnerability assessment based on system connectivity matrix.</p>
+            </div>
+            
+            <!-- Alert Component động dựa trên LoopAuditReport -->
+            @if (Model.LoopAuditReport != null && Model.HasCriticalAlerts)
+            {
+                <div class="alert alert-error bg-error/20 border border-error/50 py-2 px-4 w-auto text-xs font-mono flex items-center gap-2 text-white shadow-lg">
+                    <span class="text-white">⚠️</span>
+                    <span class="text-white"><strong>Audit Alert:</strong> @Model.LoopAuditReport.TotalCyclesFound Architectural Cycles (Circular Dependencies) detected!</span>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success bg-success/20 border border-success/50 py-2 px-4 w-auto text-xs font-mono flex items-center gap-2 text-white shadow-lg">
+                    <span class="text-white">✅</span>
+                    <span class="text-white"><strong>Architecture Clean:</strong> No circular dependencies detected.</span>
+                </div>
+            }
+        </div>
+
+        <!-- Critical Hubs Table -->
+        <div class="overflow-x-auto">
+            <table class="table table-sm font-mono text-xs w-full border border-base-200">
+                <thead>
+                    <tr class="bg-base-200 text-base-content/70">
+                        <th class="py-3">Asset Identity</th>
+                        <th>Type</th>
+                        <th>Criticality</th>
+                        <th>Blast Radius Users</th>
+                        <th>Global System Impact</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-base-200">
+                    @if (Model.TopRisks != null && Model.TopRisks.Any())
+                    {
+                        @foreach (var riskHub in Model.TopRisks)
+                        {
+                            var hubKritClass = riskHub.Kritikalitaet == "Kritisch" ? "text-error font-bold" : "text-warning font-bold";
+                            var progressColor = riskHub.Kritikalitaet == "Kritisch" ? "progress-error" : "progress-warning";
+
+                            <tr class="hover:bg-base-200/50">
+                                <td class="font-bold text-cyan-400 py-3">@riskHub.AssetName</td>
+                                <td><span class="badge badge-sm badge-neutral text-[10px]">@riskHub.Type</span></td>
+                                <td><span class="@hubKritClass">❗ @riskHub.Kritikalitaet.ToUpper()</span></td>
+                                <td class="font-bold text-warning">
+                                    @riskHub.BlastRadiusUsers.ToString("N0") 
+                                    <span class="text-[10px] font-normal text-base-content/50">users</span>
+                                </td>
+                                <!-- Cột hiển thị % bằng thanh Progress Bar tự động tính -->
+                                <td class="w-64">
+                                    <div class="flex items-center gap-2">
+                                        @* <progress class="progress @progressColor h-2 w-32"  *@
+                                        @*           value="@riskHub.ImpactPercentage"  *@
+                                        @*           max="100"></progress> *@
+                                        @* <span class="font-bold @hubKritClass">@riskHub.ImpactPercentage%</span> *@
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    <a href="/?assetId=@riskHub.AssetId" class="btn btn-xs btn-primary btn-outline font-sans">Trace Impact</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-base-content/40">Keine kritischen Hubs identifiziert.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>

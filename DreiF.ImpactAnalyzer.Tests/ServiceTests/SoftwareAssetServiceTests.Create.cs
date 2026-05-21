@@ -7,6 +7,7 @@ using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
 using DreiF.ImpactAnalyzer.Api.Domain.Enums;
 using DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
+using DreiF.Shared.Results;
 using Moq;
 using FluentAssertions;
 using FluentValidation;

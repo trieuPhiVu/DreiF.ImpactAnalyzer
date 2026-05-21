@@ -1,5 +1,6 @@
 using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
+using DreiF.Shared.Results;
 
 namespace DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 

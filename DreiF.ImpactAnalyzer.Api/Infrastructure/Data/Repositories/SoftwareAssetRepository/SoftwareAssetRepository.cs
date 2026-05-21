@@ -4,6 +4,7 @@ using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
 using DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Infrastructure.Data.DbContext;
+using DreiF.Shared.Results;
 using Microsoft.EntityFrameworkCore;
 
 namespace DreiF.ImpactAnalyzer.Api.Infrastructure.Data.Repositories.SoftwareAssetRepository;

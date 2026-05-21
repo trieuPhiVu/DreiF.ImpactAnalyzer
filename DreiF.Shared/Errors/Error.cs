@@ -10,6 +10,17 @@ public record Error(string Code, string Description)
     
     // Lỗi chung cho hệ thống
     public static readonly Error InternalServerError = new("General.InternalServerError", "Có lỗi hệ thống xảy ra, vui lòng thử lại sau.");
+    
+    // --- CÁC LỖI KHI CLIENT GỌI QUA MẠNG (HTTP) --- //
+    // 
+    // Lỗi do Timeout hoặc bị hủy kết nối (TaskCanceledException)
+    public static readonly Error Timeout = new("Network.Timeout", "Hết thời gian chờ kết nối hoặc yêu cầu bị hủy.");
+    
+    // Lỗi do rớt mạng, sập server, sai URL (HttpRequestException)
+    public static readonly Error ConnectionFailed = new("Network.Connection", "Lỗi đường truyền hoặc máy chủ không phản hồi.");
+    
+    // Lỗi do API trả về rác, HTML báo lỗi thay vì JSON (JsonException)
+    public static readonly Error InvalidResponse = new("Network.Parse", "Dữ liệu trả về từ máy chủ không hợp lệ.");
 }
 
 public static class AssetErrors

@@ -5,6 +5,7 @@ using DreiF.ImpactAnalyzer.Api.Application.DTOs.SoftwareAssetDtos;
 using DreiF.ImpactAnalyzer.Api.Application.Enums;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Enums;
+using DreiF.Shared.Results;
 
 namespace DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 

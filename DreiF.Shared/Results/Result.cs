@@ -1,6 +1,6 @@
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 
-namespace DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
+namespace DreiF.Shared.Results;
 
 public class Result
 {
@@ -26,7 +26,7 @@ public class Result
     }
     public static Result Success()
     {
-        return new Result(true, string.Empty, Errors.Error.None);
+        return new Result(true, string.Empty, ImpactAnalyzer.Api.Domain.Common.Errors.Error.None);
     }
 
     public static Result Failure(Error error)
@@ -55,7 +55,7 @@ public class Result<T> : Result
     
     public static Result<T> Success(T value)
     {
-        return new Result<T>(value, true, string.Empty, Errors.Error.None);
+        return new Result<T>(value, true, string.Empty, ImpactAnalyzer.Api.Domain.Common.Errors.Error.None);
     }
 
     public new static Result<T> Failure(Error error)

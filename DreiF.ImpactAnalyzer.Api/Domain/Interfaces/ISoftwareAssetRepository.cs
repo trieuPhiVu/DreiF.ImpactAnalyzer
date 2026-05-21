@@ -1,6 +1,7 @@
 using DreiF.ImpactAnalyzer.Api.Domain.Common;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
 using DreiF.ImpactAnalyzer.Api.Domain.Entities;
+using DreiF.Shared.Results;
 
 namespace DreiF.ImpactAnalyzer.Api.Domain.Interfaces;
 

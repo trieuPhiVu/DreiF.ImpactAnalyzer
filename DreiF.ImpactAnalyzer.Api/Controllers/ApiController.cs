@@ -3,6 +3,7 @@ using DreiF.ImpactAnalyzer.Api.Application.Interfaces;
 using DreiF.ImpactAnalyzer.Api.Application.Responses;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Errors;
 using DreiF.ImpactAnalyzer.Api.Domain.Common.Results;
+using DreiF.Shared.Results;
 using Microsoft.AspNetCore.Components.Forms.Mapping;
 using Microsoft.AspNetCore.Mvc;
 
